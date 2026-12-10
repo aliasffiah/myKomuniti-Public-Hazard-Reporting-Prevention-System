@@ -1,0 +1,49 @@
+/* UPDATE PROFILE */
+#profileView[hidden],
+#profileEdit[hidden] {
+    display: none;
+}
+
+.profile-cancel {
+    background-color: white;
+    color: #2864ee;
+    border: 1px solid #2864ee;
+}
+
+.profile-cancel:hover {
+    background-color: #eef4ff;
+}
+
+/* CONFIRM CHANGES POP-UP */
+.profile-confirm {
+    width: 90%;
+    max-width: 500px;
+    padding: 30px;
+    border: 1px solid #e3eaf3;
+    border-radius: 14px;
+    color: #202c40;
+    background-color: white;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(32, 44, 64, 0.15);
+}
+
+.profile-confirm::backdrop {
+    background-color: rgba(0, 0, 0, 0.45);
+}
+
+.profile-confirm .profile-buttons {
+    justify-content: center;
+    margin-top: 25px;
+}
+
+#profileMessage {
+    text-align: center;
+    color: #2864ee;
+}
+
+@media (max-width: 768px) {
+    #profileView,
+    #profileEdit {
+        width: 100%;
+    }
+}

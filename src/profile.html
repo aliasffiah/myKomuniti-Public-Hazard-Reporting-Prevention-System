@@ -7,6 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>myKomuniti - My Profile</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="profile.css">
 </head>
 
 <body>
@@ -36,7 +37,7 @@
         <!-- Profile Heading -->
         <section class="container">
 
-            <h1>My Profile</h1>
+            <h1 id="profileHeading">My Profile</h1>
 
         </section>
 
@@ -52,41 +53,41 @@
                         <p>Profile Picture</p>
                     </div>
 
-                    <h2></h2>
+                    <h2 id="displayName">Name Card</h2>
 
-                    <p></p>
+                    <p>Resident</p>
 
                     <div>
                         <p>Member ID</p>
-                        <p></p>
+                        <p id="memberId">Not assigned</p>
                     </div>
 
                 </div>
 
                 <!-- Resident Details -->
-                <div class="resident-details">
+                <div class="resident-details" id="profileView">
 
                     <h2>Resident Details</h2>
 
                     <div>
                         <label>Address</label>
-                        <p></p>
+                        <p id="displayAddress">Not provided</p>
                     </div>
 
                     <div>
                         <label>Contact Phone</label>
-                        <p></p>
+                        <p id="displayPhone">Not provided</p>
                     </div>
 
                     <div>
                         <label>Reports Submitted</label>
-                        <p></p>
+                        <p>Not available</p>
                     </div>
 
                     <!-- Profile Buttons -->
                     <div class="profile-buttons">
 
-                        <button type="button">Update Info</button>
+                        <button type="button" id="updateInfo">Update Info</button>
 
                         <a href="submit.html">Create New Report</a>
 
@@ -94,7 +95,29 @@
 
                 </div>
 
+                <!-- Edit Resident Details -->
+                <div class="resident-details" id="profileEdit" hidden>
+                    <h2>Edit Resident Details</h2>
+                    <form id="profileForm">
+                        <label for="fullName">Full Name*</label>
+                        <input type="text" id="fullName" required>
+
+                        <label for="address">Address*</label>
+                        <input type="text" id="address" required>
+
+                        <label for="phone">Phone Number*</label>
+                        <input type="tel" id="phone" required>
+
+                        <div class="profile-buttons">
+                            <button type="button" id="cancelEdit" class="profile-cancel">Cancel</button>
+                            <button type="submit">Save Changes</button>
+                        </div>
+                    </form>
+                </div>
+
             </div>
+
+            <p id="profileMessage" role="status"></p>
 
         </section>
 
@@ -128,6 +151,17 @@
 
     </footer>
 
+    <!-- Confirm Changes Pop-up -->
+    <dialog id="confirmChanges" class="profile-confirm">
+        <h2>Confirm Changes</h2>
+        <p>Are you sure you want to save these changes?</p>
+        <div class="profile-buttons">
+            <button type="button" id="yesSave">Yes, Save</button>
+            <button type="button" id="cancelConfirm" class="profile-cancel">Cancel</button>
+        </div>
+    </dialog>
+
+    <script src="profile.js"></script>
 </body>
 
 </html>
