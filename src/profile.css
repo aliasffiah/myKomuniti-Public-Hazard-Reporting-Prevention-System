@@ -47,3 +47,10 @@
         width: 100%;
     }
 }
+
+/* Profile picture controls */
+.profile-picture { overflow: hidden; width: 100px; height: 100px; }
+#profilePhoto { width: 100%; height: 100%; object-fit: cover; }
+.photo-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 15px; }
+.photo-controls button { background: white; color: #2864ee; border: 1px solid #2864ee; border-radius: 20px; padding: 7px 12px; cursor: pointer; font-size: 12px; }
+.photo-controls [hidden], .profile-picture [hidden] { display: none; }

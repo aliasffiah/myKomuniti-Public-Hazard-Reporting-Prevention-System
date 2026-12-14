@@ -50,9 +50,15 @@
                 <div class="profile-info">
 
                     <div class="profile-picture">
-                        <p>Profile Picture</p>
+                        <p id="photoPlaceholder">Profile Picture</p>
+                        <img id="profilePhoto" alt="Your profile picture" hidden>
                     </div>
 
+                    <div class="photo-controls">
+                        <button type="button" id="changePhoto">Change Photo</button>
+                        <button type="button" id="removePhoto" hidden>Remove Photo</button>
+                        <input type="file" id="photoInput" accept="image/jpeg,image/png" hidden>
+                    </div>
                     <h2 id="displayName">Name Card</h2>
 
                     <p>Resident</p>
@@ -89,7 +95,7 @@
 
                         <button type="button" id="updateInfo">Update Info</button>
 
-                        <a href="submit.html">Create New Report</a>
+                        
 
                     </div>
 
@@ -162,6 +168,7 @@
     </dialog>
 
     <script src="profile.js"></script>
+    <script src="resident-access.js"></script>
 </body>
 
 </html>

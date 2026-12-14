@@ -81,7 +81,7 @@ dropArea.addEventListener('drop', function (event) {
 // Store report details locally for the Track Reports page.
 const form = document.getElementById('reportForm');
 const successDialog = document.getElementById('successDialog');
-form.addEventListener('submit', function (event) {
+form.addEventListener('submit', async function (event) {
     event.preventDefault();
     const title = document.getElementById('reportTitle').value.trim();
     const error = document.getElementById('submitError');
@@ -98,9 +98,9 @@ form.addEventListener('submit', function (event) {
         hazardCategory = otherCategory.value.trim();
     }
     const fileNames = [];
-    for (const file of selectedFiles) {
-        fileNames.push(file.name);
-    }
+    const submitButton = form.querySelector('button[type="submit"]');
+    if (submitButton.disabled) return;
+    submitButton.disabled = true;
     const report = {
         id: 'R-' + Date.now(),
         title: title,
@@ -110,14 +110,20 @@ form.addEventListener('submit', function (event) {
         location: document.getElementById('location').value.trim(),
         date: new Date().toISOString(),
         status: 'Pending',
-        attachments: fileNames
+        attachments: fileNames,
+        originalSeverity: form.querySelector('input[name="severity"]:checked').value
     };
     try {
-        const reports = JSON.parse(localStorage.getItem('myKomunitiReports') || '[]');
+        for (const file of selectedFiles) {
+            fileNames.push(await saveAttachment(file));
+        }
+        const reports = readReports();
         reports.unshift(report);
-        localStorage.setItem('myKomunitiReports', JSON.stringify(reports));
+        writeReports(reports);
     } catch (err) {
-        error.textContent = 'Unable to save the report in this browser. Please check browser storage.';
+        submitButton.disabled = false;
+        for (const file of fileNames) await removeAttachment(file).catch(function () {});
+        error.textContent = 'Unable to save the report or attachments in this browser.';
         return;
     }
     error.textContent = '';

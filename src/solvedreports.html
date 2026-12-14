@@ -1,0 +1,83 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>myKomuniti - Solved Reports</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="track.css">
+    <link rel="stylesheet" href="report-tools.css">
+    <script src="report-data.js" defer></script>
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="header">
+
+        <div class="logo">
+            <h2>myKomuniti</h2>
+            <p>Community Hazard Reporting</p>
+        </div>
+
+        <!-- Navigation Bar -->
+        <nav>
+            <a href="home.html">Home</a>
+            <a href="profile.html">My Profile</a>
+            <a href="track.html" class="active">Track Report</a>
+            <a href="submit.html">Submit Report</a>
+            <a href="login.html">Login / Register</a>
+        </nav>
+
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <section class="track-container">
+            <div class="track-heading">
+                <h1>Solved Reports</h1>
+                <a class="track-button track-outline" href="track.html">Back to Track Reports</a>
+            </div>
+
+            <p id="trackNotice" role="status" hidden></p>
+            <div class="track-list" tabindex="0" aria-label="Solved reports">
+                <div id="newReports" data-solved="true"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+
+        <h3>Contact</h3>
+
+        <div class="contact">
+
+            <div>
+                <h4>Phone</h4>
+                <p>+60 12-345 6789</p>
+            </div>
+
+            <div>
+                <h4>Email</h4>
+                <p>support@mykomuniti.my</p>
+            </div>
+
+            <div>
+                <h4>Office Hours</h4>
+                <p>Mon - Fri, 9:00 AM - 5:00 PM</p>
+            </div>
+
+        </div>
+
+        <p>Copyright 2026 myKomuniti - Community Hazard Reporting</p>
+
+    </footer>
+
+    <script src="track.js" defer></script>
+    <script src="resident-access.js"></script>
+</body>
+
+</html>

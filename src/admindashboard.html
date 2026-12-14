@@ -7,6 +7,8 @@
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="admin.css">
     <script src="admin-access.js"></script>
+    <link rel="stylesheet" href="report-tools.css">
+    <script src="report-data.js" defer></script>
 </head>
 <body class="admin-page">
     <!-- Header -->
@@ -28,16 +30,15 @@
         <!-- Dashboard statistics -->
         <section class="metric-list" aria-label="Report statistics">
             <div class="admin-card metric"><h2>Total Reports</h2><p>—</p></div>
-            <div class="admin-card metric"><h2>In Action</h2><p>—</p></div>
-            <div class="admin-card metric"><h2>Index Review</h2><p>—</p></div>
+            <div class="admin-card metric"><h2>In Progress</h2><p>—</p></div>
+            <div class="admin-card metric"><h2>Under Review</h2><p>—</p></div>
             <div class="admin-card metric"><h2>Resolved Rate</h2><p>—</p></div>
             <div class="admin-card metric"><h2>Duplicate Flagged</h2><p>—</p></div>
         </section>
         <!-- Priority reports placeholder -->
         <section class="admin-card priority-card">
             <h2>Priority Card</h2>
-            <div class="priority-row"><span>Report list placeholder</span><button type="button" disabled>Info</button></div>
-            <div class="priority-row"><span>Report list placeholder</span><button type="button" disabled>Info</button></div>
+            <div id="priorityReports"></div>
         </section>
     </main>
     <!-- Footer -->
@@ -73,5 +74,7 @@
 
     </footer>
 
+<dialog id="reportDetails" class="report-dialog"><h2>Report Details</h2><div id="detailContent"></div><button type="button" onclick="document.getElementById('reportDetails').close()">Close</button></dialog>
+<script src="admin-reports.js" defer></script>
 </body>
 </html>

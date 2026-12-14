@@ -16,6 +16,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (portal) {
         portal.addEventListener('click', function (event) {
             event.preventDefault();
+            sessionStorage.removeItem('residentDemo');
             sessionStorage.setItem('adminDemo', 'yes');
             window.location.href = 'admindashboard.html';
         });
