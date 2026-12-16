@@ -51,9 +51,15 @@
                 <div class="profile-info">
 
                     <div class="profile-picture">
-                        <p>Profile Picture</p>
+                        <p id="photoPlaceholder">Profile Picture</p>
+                        <img id="profilePhoto" alt="Your profile picture" hidden>
                     </div>
 
+                    <div class="photo-controls">
+                        <button type="button" id="changePhoto">Change Photo</button>
+                        <button type="button" id="removePhoto" hidden>Remove Photo</button>
+                        <input type="file" id="photoInput" accept="image/jpeg,image/png" hidden>
+                    </div>
                     <h2 id="displayName"><?= escape($user['name']) ?></h2>
 
                     <p><?= $admin ? 'Community Administrator' : 'Resident' ?></p><p><?= escape($user['email']) ?></p>
@@ -162,7 +168,7 @@
         </div>
     </dialog>
 
-    <script src="profile.js"></script>
+    <script src="profile.js?v=20261216"></script>
 </body>
 
 </html>
