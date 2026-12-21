@@ -1,4 +1,3 @@
-// Show the extra category field only when Others is selected.
 const category = document.getElementById('category');
 const otherBox = document.getElementById('otherCategoryBox');
 const otherCategory = document.getElementById('otherCategory');
@@ -15,7 +14,9 @@ category.addEventListener('change', function () {
     }
 });
 
-// Select and validate optional attachments.
+
+category.dispatchEvent(new Event('change'));
+// Select and validate attachments.
 const attachments = document.getElementById('attachments');
 const dropArea = document.getElementById('dropArea');
 const fileError = document.getElementById('fileError');
@@ -48,13 +49,13 @@ function addFiles(files) {
     }
     for (const file of files) {
         const extension = file.name.toLowerCase().split('.').pop();
-        const allowed = ['jpg', 'jpeg', 'png', 'pdf'];
+        const allowed = ['jpg', 'jpeg', 'png'];
         if (!file.name.includes('.') || !allowed.includes(extension)) {
-            fileError.textContent = 'Only JPG, PNG and PDF files are allowed.';
+            fileError.textContent = 'Only JPG and PNG files are allowed.';
             return;
         }
-        if (file.size > 10 * 1024 * 1024) {
-            fileError.textContent = 'Each file must be 10 MB or smaller.';
+        if (!file.size || file.size > 5 * 1024 * 1024) {
+            fileError.textContent = 'Each file must be 5 MB or smaller.';
             return;
         }
     }
@@ -78,59 +79,69 @@ dropArea.addEventListener('drop', function (event) {
     addFiles(event.dataTransfer.files);
 });
 
-// Store report details locally for the Track Reports page.
-const form = document.getElementById('reportForm');
-const successDialog = document.getElementById('successDialog');
-form.addEventListener('submit', async function (event) {
-    event.preventDefault();
-    const title = document.getElementById('reportTitle').value.trim();
-    const error = document.getElementById('submitError');
-    if (!title || (category.value === 'Others' && !otherCategory.value.trim())) {
-        error.textContent = 'Please fill in the required fields.';
-        return;
+function checkSpaces(event) {
+    const input = event.target;
+    input.setCustomValidity('');
+    if (input.value && !input.value.trim()) {
+        input.setCustomValidity('Enter text, not just spaces.');
     }
-    if (fileError.textContent) {
-        error.textContent = 'Please correct the attachment error or choose valid files.';
-        return;
-    }
-    let hazardCategory = category.value;
-    if (hazardCategory === 'Others') {
-        hazardCategory = otherCategory.value.trim();
-    }
-    const fileNames = [];
-    const submitButton = form.querySelector('button[type="submit"]');
-    if (submitButton.disabled) return;
-    submitButton.disabled = true;
-    const report = {
-        id: 'R-' + Date.now(),
-        title: title,
-        category: hazardCategory,
-        severity: form.querySelector('input[name="severity"]:checked').value,
-        description: document.getElementById('description').value.trim(),
-        location: document.getElementById('location').value.trim(),
-        date: new Date().toISOString(),
-        status: 'Pending',
-        attachments: fileNames,
-        originalSeverity: form.querySelector('input[name="severity"]:checked').value
-    };
-    try {
-        for (const file of selectedFiles) {
-            fileNames.push(await saveAttachment(file));
-        }
-        const reports = readReports();
-        reports.unshift(report);
-        writeReports(reports);
-    } catch (err) {
-        submitButton.disabled = false;
-        for (const file of fileNames) await removeAttachment(file).catch(function () {});
-        error.textContent = 'Unable to save the report or attachments in this browser.';
-        return;
-    }
-    error.textContent = '';
-    form.querySelector('button[type="submit"]').disabled = true;
-    form.querySelector('button[type="submit"]').textContent = 'Submitted';
-    document.getElementById('successReference').textContent = 'Reference: ' + report.id;
-    successDialog.querySelector('a').href = 'track.php?submitted=' + encodeURIComponent(report.id);
-    successDialog.showModal();
+}
+for (const id of ['reportTitle', 'description', 'location', 'otherCategory']) {
+    document.getElementById(id).addEventListener('input', checkSpaces);
+}
+category.addEventListener('change', function () {
+    otherCategory.setCustomValidity('');
 });
-successDialog.addEventListener('cancel', function (event) { event.preventDefault(); });
+
+const form = document.getElementById('reportForm');
+const submitButton = form.querySelector('button[type="submit"]');
+const submitError = document.getElementById('submitError');
+
+function collectReport() {
+    const data = new FormData(form);
+    data.set('photoCount', String(selectedFiles.length));
+    for (const file of selectedFiles) {
+        data.append('photos[]', file);
+    }
+    return data;
+}
+
+async function sendReport() {
+    const response = await fetch(form.action, {
+        method: 'POST',
+        body: collectReport()
+    });
+    if (response.redirected) {
+        window.location.assign(response.url);
+        return;
+    }
+    if (response.status === 403) {
+        throw new Error('Reload this page and sign in again.');
+    }
+    const result = await response.json();
+    if (!response.ok || !result.id) {
+        throw new Error(result.error || 'Report not saved.');
+    }
+    submitButton.textContent = 'Submitted';
+    document.getElementById('successReference').textContent = 'Reference: R-' + result.id;
+    document.getElementById('successDialog').showModal();
+}
+
+form.addEventListener('submit', async function (event) {
+    // Stay on this page so residents can correct a mistake without retyping the form.
+    event.preventDefault();
+    if (submitButton.disabled) return;
+    if (fileError.textContent) {
+        const proceed = confirm('Rejected files will be excluded. Submit with only the listed photos?');
+        if (!proceed) return;
+    }
+
+    submitButton.disabled = true;
+    submitError.textContent = '';
+    try {
+        await sendReport();
+    } catch (error) {
+        submitError.textContent = error.message;
+        submitButton.disabled = false;
+    }
+});

@@ -1,1 +1,0 @@
-Serve the project from the src directory. See ../README.md for XAMPP instructions.

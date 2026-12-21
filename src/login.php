@@ -1,6 +1,7 @@
 <?php
 define('MK_APP', true);
 $page = 'login';
+// Check access before sending any HTML to the browser.
 require __DIR__.'/session.php';
 require __DIR__.'/account.php';
 $title = 'myKomuniti - Login';

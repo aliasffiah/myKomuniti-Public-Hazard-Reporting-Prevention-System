@@ -7,5 +7,6 @@ if ($_SERVER['REQUEST_METHOD']!=='POST') {
     http_response_code(405);
     exit;
 }
+// Only a POST with a valid session token can sign this user out.
 endSession();
 redirectTo('login.php');
