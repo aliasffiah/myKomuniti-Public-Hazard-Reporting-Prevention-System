@@ -112,4 +112,12 @@ require dirname(__DIR__).'/app/views/header.php';
             <button type="button" id="cancelConfirm" class="profile-cancel">Cancel</button>
         </div>
     </dialog>
+<<<<<<< HEAD
 <?php require dirname(__DIR__).'/app/views/footer.php'; ?>
+=======
+
+    <script src="profile.js?v=20261216"></script>
+</body>
+
+</html>
+>>>>>>> 26176a48fd3b023a479eba8fdeb6fe6501750826

@@ -64,10 +64,15 @@ const photo = document.getElementById('profilePhoto');
 const placeholder = document.getElementById('photoPlaceholder');
 const removePhoto = document.getElementById('removePhoto');
 function showPhoto() {
+<<<<<<< HEAD
     let savedPhoto;
     try { savedPhoto = localStorage.getItem(photoKey); }
     catch { message.textContent = 'Photo storage is unavailable in this browser.'; return; }
     if (savedPhoto && /^data:image\/(jpeg|png);base64,/i.test(savedPhoto)) {
+=======
+    const savedPhoto = localStorage.getItem(photoKey);
+    if (savedPhoto) {
+>>>>>>> 26176a48fd3b023a479eba8fdeb6fe6501750826
         photo.src = savedPhoto;
         photo.hidden = false;
         placeholder.hidden = true;
