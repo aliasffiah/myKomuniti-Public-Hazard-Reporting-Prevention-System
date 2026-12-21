@@ -1,5 +1,5 @@
 // Local demo data. Replace these read/write functions with backend requests later.
-function readReports() {
+function readAllDemoReports() {
     const reports = JSON.parse(localStorage.getItem('myKomunitiReports') || '[]');
     if (!Array.isArray(reports)) throw new Error('Invalid reports');
     for (const report of reports) {
@@ -8,7 +8,18 @@ function readReports() {
     }
     return reports;
 }
+// Browser demo only. Keep other residents' records when saving a list.
+function readReports() {
+    const records = readAllDemoReports();
+    return document.body.dataset.role === 'ADMIN' ? records :
+        records.filter(record => record.demoOwner === document.body.dataset.member);
+}
 function writeReports(reports) {
+    if (document.body.dataset.role === 'RESIDENT') {
+        const member = document.body.dataset.member;
+        const others = readAllDemoReports().filter(record => record.demoOwner !== member);
+        reports = reports.map(record => ({...record, demoOwner:member})).concat(others);
+    }
     localStorage.setItem('myKomunitiReports', JSON.stringify(reports));
 }
 function validAttachment(file) {

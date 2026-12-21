@@ -1,40 +1,14 @@
-<?php require __DIR__.'/session.php'; requireUser('RESIDENT'); ?>
-
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>myKomuniti - Submit Report</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="submit.css">
-</head>
-
-<body data-member="<?= (int)$user['user_id'] ?>">
-
-    <!-- Header -->
-    <header class="header">
-
-        <div class="logo">
-            <h2>myKomuniti</h2>
-            <p>Community Hazard Reporting</p>
-        </div>
-
-        <!-- Navigation Bar -->
-        <nav>
-            <a href="home.php">Home</a>
-            <a href="profile.php">My Profile</a>
-            <a href="track.php">Track Report</a>
-            <a href="submit.php" class="active">Submit Report</a>
-            <?php if ($user): ?><form method="post" action="logout.php" style="display:inline;margin:0;padding:0;background:none;box-shadow:none;width:auto"><?= tokenInput() ?><button style="font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0" type="submit">Logout</button></form><?php else: ?><a href="login.php">Login / Register</a><?php endif; ?>
-        </nav>
-
-    </header>
-
-    <!-- Main Content -->
-    <main class="submit-page">
-        <h1>Submit Report</h1>
+<?php
+define('MK_APP', true);
+$page = 'submit';
+require __DIR__.'/session.php';
+$title = 'myKomuniti - Submit Report';
+$styles = ['submit.css', 'report-tools.css'];
+$scripts = ['session-ui.js', 'report-data.js', 'submit.js'];
+require dirname(__DIR__).'/app/views/header.php';
+?>
+<main class="submit-page">
+        <h1>Submit Report</h1><small class="demo-label">Browser demo · Use sample data only</small>
         <form id="reportForm" class="submit-card">
             <div class="submit-grid">
                 <div>
@@ -81,44 +55,13 @@
             <div class="submit-actions"><button type="submit">Submit Report</button></div>
             <p id="submitError" role="alert" class="submit-error"></p>
         </form>
-        <dialog id="successDialog" class="submit-success">
+        
+    </main>
+<dialog id="successDialog" class="submit-success">
             <div class="submit-check" aria-hidden="true">&#10003;</div>
             <h2>Report Submitted Successfully!</h2>
             <p>Your report has been saved in this browser and is now pending review.</p>
             <p id="successReference"></p>
             <a href="track.php" class="submit-primary">Track My Report</a>
         </dialog>
-    </main>
-
-    <!-- Footer -->
-    <footer class="footer">
-
-        <h3>Contact</h3>
-
-        <div class="contact">
-
-            <div>
-                <h4>Phone</h4>
-                <p>+60 12-345 6789</p>
-            </div>
-
-            <div>
-                <h4>Email</h4>
-                <p>support@mykomuniti.my</p>
-            </div>
-
-            <div>
-                <h4>Office Hours</h4>
-                <p>Mon - Fri, 9:00 AM - 5:00 PM</p>
-            </div>
-
-        </div>
-
-        <p>Copyright 2026 myKomuniti - Community Hazard Reporting</p>
-
-    </footer>
-
-    <script src="submit.js"></script>
-</body>
-
-</html>
+<?php require dirname(__DIR__).'/app/views/footer.php'; ?>

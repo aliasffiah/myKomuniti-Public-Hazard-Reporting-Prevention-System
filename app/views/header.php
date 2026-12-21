@@ -1,0 +1,25 @@
+<?php
+if (!defined('MK_APP')) { http_response_code(404); exit; }
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?= escape($title) ?></title>
+    <link rel="stylesheet" href="style.css">
+    <?php foreach ($styles as $style): ?>
+    <link rel="stylesheet" href="<?= $style ?>">
+    <?php endforeach; ?>
+    <?php foreach ($scripts as $script): ?>
+    <script src="<?= $script ?>" defer></script>
+    <?php endforeach; ?>
+</head>
+<body<?= in_array($page,['admindashboard','managereport','analytics'],true) ? ' class="admin-page"' : '' ?> data-member="<?= (int)($user['user_id'] ?? 0) ?>" data-role="<?= escape($user['role_name'] ?? '') ?>">
+<header class="header">
+    <div class="logo">
+        <h2>myKomuniti</h2>
+        <p><?= $page==='home' ? 'Taman Bertam Jaya - Hazard Reporting' : 'Community Hazard Reporting' ?></p>
+    </div>
+    <?php require __DIR__.'/navbar.php'; ?>
+</header>

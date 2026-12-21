@@ -16,3 +16,5 @@ Thumbs.db
 # Output Build
 dist/
 build/
+
+config/local.php

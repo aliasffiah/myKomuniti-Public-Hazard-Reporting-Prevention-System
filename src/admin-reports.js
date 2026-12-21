@@ -29,7 +29,7 @@ function makeSelect(parent, values, current, label) {
     return select;
 }
 function displayAdminReports() {
-    if (sessionStorage.getItem('adminDemo') !== 'yes') return;
+
     let reports;
     try { reports = readReports(); } catch (error) {
         if (notice) notice.textContent = 'Unable to load reports.';
@@ -118,7 +118,7 @@ if (rows) {
             return;
         }
         try {
-            if (sessionStorage.getItem('adminDemo') !== 'yes') throw new Error('Session ended');
+
             const reports = readReports();
             const report = reports.find(function (item) { return item.id === proposed.id; });
             if (!report || report.status !== proposed.oldStatus || report.severity !== proposed.oldSeverity || report.updatedAt !== proposed.oldUpdated) {
@@ -143,3 +143,5 @@ if (rows) {
 window.addEventListener('pageshow', displayAdminReports);
 window.addEventListener('storage', function (event) { if (event.key === 'myKomunitiReports') displayAdminReports(); });
 displayAdminReports();
+
+document.getElementById('closeDetails').addEventListener('click', () => document.getElementById('reportDetails').close());

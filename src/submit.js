@@ -130,7 +130,7 @@ form.addEventListener('submit', async function (event) {
     form.querySelector('button[type="submit"]').disabled = true;
     form.querySelector('button[type="submit"]').textContent = 'Submitted';
     document.getElementById('successReference').textContent = 'Reference: ' + report.id;
-    successDialog.querySelector('a').href = 'track.html?submitted=' + encodeURIComponent(report.id);
+    successDialog.querySelector('a').href = 'track.php?submitted=' + encodeURIComponent(report.id);
     successDialog.showModal();
 });
 successDialog.addEventListener('cancel', function (event) { event.preventDefault(); });

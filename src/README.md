@@ -1,9 +1,2 @@
-# Source Code (`src/`)
-
-This directory contains the core source code for the **myKomuniti: Public Hazard & Prevention System**.
-
-## Proposed Structure:
-- `assets/` - Static assets (images, icons, styles)
-- `components/` - Reusable UI components
-- `services/` - API integrations & database logic
-- `utils/` - Helper functions & utility scripts
+# Source layout
+PHP pages, stylesheets and JavaScript are siblings here. The shared session and account handlers are session.php and account.php. Database settings are in config/database.php. Shared templates stay in ../app/views. The original models and reports files are empty placeholders. See ../README.md for setup.

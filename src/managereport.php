@@ -1,76 +1,31 @@
-<?php require __DIR__.'/session.php'; requireUser('ADMIN'); ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>myKomuniti - Manage Report</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="admin.css">
-    
-</head>
-<body class="admin-page">
-    <!-- Header -->
-    <header class="header">
-        <div class="logo">
-            <h2>myKomuniti</h2>
-            <p>Community Hazard Reporting</p>
-        </div>
-        <nav>
-            <a href="admindashboard.php">Dashboard</a>
-            <a href="managereport.php" class="active" aria-current="page">Manage Report</a>
-            <a href="analytics.php">Analytics</a>
-            <a href="profile.php">My Profile</a><form method="post" action="logout.php" style="display:inline;margin:0;padding:0;background:none;box-shadow:none;width:auto"><?= tokenInput() ?><button style="font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0" type="submit">Logout</button></form>
-        </nav>
-    </header>
-    <!-- Main Content -->
-    <main class="admin-container">
-        <h1>Manage Report</h1>
+<?php
+define('MK_APP', true);
+$page = 'managereport';
+require __DIR__.'/session.php';
+$title = 'myKomuniti - Manage Report';
+$styles = ['admin.css', 'report-tools.css'];
+$scripts = ['session-ui.js', 'report-data.js', 'admin-reports.js'];
+require dirname(__DIR__).'/app/views/header.php';
+?>
+<main class="admin-container">
+        <h1>Manage Report</h1><small class="demo-label">Browser demo · Use sample data only</small>
         <!-- Search and filter placeholders -->
         <div class="admin-filters">
-            <input type="search" aria-label="Search by street name or ticket ID" placeholder="Search by street name or ticket ID" disabled>
-            <select aria-label="Filter by status" disabled><option>All Status</option></select>
+            <input id="reportSearch" type="search" aria-label="Search reports" placeholder="Search by title, street or ticket ID">
+            <button id="searchButton" type="button">Search</button>
+            <select id="statusFilter" aria-label="Filter by status"><option>All Status</option><option>Pending</option><option>Under Review</option><option>In Progress</option><option>Solved</option><option>Rejected</option></select>
+            <button id="resetFilters" type="button">Reset</button>
         </div>
         <!-- Report table placeholder -->
-        <div class="admin-card admin-table-wrap">
+        <p id="adminNotice" role="status"></p>
+        <p id="reportCount"></p>
+<div class="admin-card admin-table-wrap">
             <table class="admin-table">
                 <thead><tr><th>ID</th><th>Title</th><th>Severity</th><th>Location</th><th>Status</th><th>Action</th></tr></thead>
-                <tbody><tr><td>—</td><td>—</td><td><select aria-label="Severity" disabled><option>Select Severity...</option></select></td><td>—</td><td><select aria-label="Status" disabled><option>Select Status...</option></select></td><td><button type="button" disabled>—</button></td></tr></tbody>
+                <tbody id="reportRows"></tbody>
             </table>
         </div>
     </main>
-    <!-- Footer -->
-    <footer class="footer">
-
-        <h3>Contact Community Management</h3>
-
-        <div class="contact">
-
-            <div>
-                <h4>Ketua Taman Hotline</h4>
-                <p>+60 12-345 6789</p>
-            </div>
-
-            <div>
-                <h4>Official Support Email</h4>
-                <p>support@mykomuniti.my</p>
-            </div>
-
-            <div>
-                <h4>Community Office Hours</h4>
-                <p>Monday - Friday, 9:00 AM - 5:00 PM</p>
-            </div>
-
-        </div>
-
-        <p>
-            Copyright 2026 myKomuniti - Public Hazard Reporting
-            and Prevention System
-        </p>
-
-        <p>Taman Bertam Jaya, Melaka</p>
-
-    </footer>
-
-</body>
-</html>
+<?php require dirname(__DIR__).'/app/views/report-dialog.php'; ?>
+<dialog id="adminConfirm" class="report-dialog"><h2>Confirm Changes</h2><p id="changeSummary"></p><form id="adminUpdateForm"><div id="severityReasonBox" hidden><label for="severityReason">Reason for changing severity*</label><textarea id="severityReason" rows="3"></textarea></div><div id="rejectionReasonBox" hidden><label for="rejectionReason">Reason for rejection*</label><textarea id="rejectionReason" rows="3"></textarea></div><p id="updateEffect"></p><p id="updateError" role="alert"></p><div class="report-actions"><button type="button" id="cancelUpdate">Cancel</button><button type="submit">Yes, Save</button></div></form></dialog>
+<?php require dirname(__DIR__).'/app/views/footer.php'; ?>

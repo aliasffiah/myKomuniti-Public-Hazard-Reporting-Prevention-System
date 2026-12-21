@@ -72,8 +72,7 @@ nav a.active {
         linear-gradient(
             rgba(238, 245, 255, 0.15),
             rgba(238, 245, 255, 0.45)
-        ),
-        url("images/neighbourhood.jpg");
+        );
 
     background-size: cover;
     background-position: center;
@@ -523,3 +522,9 @@ main > .container:first-child h1 {
 
 }
 
+
+nav .logout { display:inline-flex; width:auto; margin:0; padding:0; background:none; box-shadow:none; }
+nav .logout button { width:auto; margin:0; padding:9px 13px; font-size:12px; color:white; background:rgba(255,255,255,.08); }
+nav .logout button:hover { background:rgba(255,255,255,.2); }
+.demo-label {display:block; color:#516178; font-size:12px; margin:6px 0;}
+.profile-info {overflow-wrap:anywhere;}

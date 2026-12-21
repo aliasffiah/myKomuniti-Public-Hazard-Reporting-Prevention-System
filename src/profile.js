@@ -1,14 +1,8 @@
-// Profile information (local browser demo)
-let profile = { fullName: "", address: "", phone: "" };
-const savedProfile = localStorage.getItem("myKomunitiProfile");
-if (savedProfile) {
-    try {
-        profile = JSON.parse(savedProfile) || profile;
-    } catch (error) {
-        console.log("Unable to read saved profile.");
-    }
-}
-
+const profile = {
+    fullName: document.getElementById('displayName').textContent,
+    address: document.getElementById('displayAddress').textContent,
+    phone: document.getElementById('displayPhone').textContent
+};
 const profileView = document.getElementById("profileView");
 const profileEdit = document.getElementById("profileEdit");
 const heading = document.getElementById("profileHeading");
@@ -18,13 +12,6 @@ const address = document.getElementById("address");
 const phone = document.getElementById("phone");
 const confirmChanges = document.getElementById("confirmChanges");
 const message = document.getElementById("profileMessage");
-
-// Display saved information
-function displayProfile() {
-    document.getElementById("displayName").textContent = profile.fullName || "Name Card";
-    document.getElementById("displayAddress").textContent = profile.address || "Not provided";
-    document.getElementById("displayPhone").textContent = profile.phone || "Not provided";
-}
 
 // Return to My Profile
 function showProfile() {
@@ -67,37 +54,20 @@ document.getElementById("cancelConfirm").addEventListener("click", function () {
 
 // Save only after the user confirms
 document.getElementById("yesSave").addEventListener("click", function () {
-    const updatedProfile = {
-        fullName: fullName.value.trim(),
-        address: address.value.trim(),
-        phone: phone.value.trim()
-    };
-
-    try {
-        localStorage.setItem("myKomunitiProfile", JSON.stringify(updatedProfile));
-    } catch (error) {
-        confirmChanges.close();
-        message.textContent = "Unable to save your information in this browser.";
-        return;
-    }
-
-    profile = updatedProfile;
-    confirmChanges.close();
-    displayProfile();
-    showProfile();
-    message.textContent = "Your information has been updated successfully.";
+    form.submit();
 });
 
-displayProfile();
-
+const photoKey = 'myKomunitiPhoto:' + document.getElementById('memberId').textContent.trim();
 // Profile photo is stored separately so editing other details will not remove it.
 const photoInput = document.getElementById('photoInput');
 const photo = document.getElementById('profilePhoto');
 const placeholder = document.getElementById('photoPlaceholder');
 const removePhoto = document.getElementById('removePhoto');
 function showPhoto() {
-    const savedPhoto = localStorage.getItem('myKomunitiPhoto');
-    if (savedPhoto) {
+    let savedPhoto;
+    try { savedPhoto = localStorage.getItem(photoKey); }
+    catch { message.textContent = 'Photo storage is unavailable in this browser.'; return; }
+    if (savedPhoto && /^data:image\/(jpeg|png);base64,/i.test(savedPhoto)) {
         photo.src = savedPhoto;
         photo.hidden = false;
         placeholder.hidden = true;
@@ -129,7 +99,7 @@ photoInput.addEventListener('change', function () {
         const image = new Image();
         image.onload = function () {
             try {
-                localStorage.setItem('myKomunitiPhoto', reader.result);
+                localStorage.setItem(photoKey, reader.result);
                 showPhoto();
                 message.textContent = 'Profile picture updated.';
             } catch (error) {
@@ -144,7 +114,7 @@ photoInput.addEventListener('change', function () {
 });
 removePhoto.addEventListener('click', function () {
     if (confirm('Remove your profile picture?')) {
-        localStorage.removeItem('myKomunitiPhoto');
+        localStorage.removeItem(photoKey);
         showPhoto();
         message.textContent = 'Profile picture removed.';
     }

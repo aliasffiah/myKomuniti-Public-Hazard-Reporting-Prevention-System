@@ -1,33 +1,14 @@
-<?php $page='register'; require __DIR__.'/account.php'; ?>
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>myKomuniti - Register</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
-
-    <!-- Header -->
-    <header class="header">
-
-        <div class="logo">
-            <h2>myKomuniti</h2>
-            <p>Taman Bertam Jaya - Hazard Reporting</p>
-        </div>
-
-        <!-- Navigation Bar -->
-        <nav>
-            <a href="home.php">Home</a>
-            <a href="login.php" class="active">Login / Register</a>
-        </nav>
-
-    </header>
-
-    <!-- Main Content -->
-    <main class="register-container">
+<?php
+define('MK_APP', true);
+$page = 'register';
+require __DIR__.'/session.php';
+require __DIR__.'/account.php';
+$title = 'myKomuniti - Register';
+$styles = [];
+$scripts = ['session-ui.js'];
+require dirname(__DIR__).'/app/views/header.php';
+?>
+<main class="register-container">
 
         <section class="register-form">
 
@@ -45,7 +26,7 @@
                 <input
                     type="text"
                     id="fullname"
-                    name="fullname"
+                    name="fullname" maxlength="100" value="<?= escape(field('fullname')) ?>"
                     placeholder="Enter your full name"
                     required>
 
@@ -56,7 +37,7 @@
                 <input
                     type="email"
                     id="email"
-                    name="email"
+                    name="email" maxlength="150" value="<?= escape(field('email')) ?>"
                     placeholder="Enter your email address"
                     required>
 
@@ -67,7 +48,7 @@
                 <input
                     type="text"
                     id="address"
-                    name="address"
+                    name="address" maxlength="255" value="<?= escape(field('address')) ?>"
                     placeholder="Enter your house address"
                     required>
 
@@ -79,7 +60,7 @@
                     type="password"
                     id="password"
                     name="password"
-                    placeholder="Minimum 8 characters"
+                    placeholder="Minimum 8 characters, maximum 72 bytes"
                     minlength="8"
                     required>
 
@@ -102,7 +83,7 @@
                 <input
                     type="tel"
                     id="phone"
-                    name="phone"
+                    name="phone" maxlength="20" value="<?= escape(field('phone')) ?>"
                     placeholder="e.g. 012-3456789"
                     required>
 
@@ -121,38 +102,4 @@
 
     </main>
 
-    <!-- Footer -->
-    <footer class="footer">
-
-        <h3>Contact Community Management</h3>
-
-        <div class="contact">
-
-            <div>
-                <h4>Ketua Taman Hotline</h4>
-                <p>+60 12-345 6789</p>
-            </div>
-
-            <div>
-                <h4>Official Support Email</h4>
-                <p>support@mykomuniti.my</p>
-            </div>
-
-            <div>
-                <h4>Community Office Hours</h4>
-                <p>Monday - Friday, 9:00 AM - 5:00 PM</p>
-            </div>
-
-        </div>
-
-        <p>
-            Copyright 2026 myKomuniti - Public Hazard Reporting
-            and Prevention System
-        </p>
-
-        <p>Taman Bertam Jaya, Melaka</p>
-
-    </footer>
-
-</body>
-</html>
+<?php require dirname(__DIR__).'/app/views/footer.php'; ?>
