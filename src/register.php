@@ -60,7 +60,7 @@ require dirname(__DIR__).'/app/views/header.php';
                     type="password"
                     id="password"
                     name="password"
-                    placeholder="Minimum 8 characters, maximum 72 bytes"
+                    placeholder="Minimum 8 characters"
                     minlength="8"
                     required>
 

@@ -65,6 +65,6 @@ require dirname(__DIR__).'/app/views/header.php';
             <h2>Report Submitted Successfully!</h2>
             <p>Your report has been saved and is now pending review.</p>
             <p id="successReference"></p>
-            <a href="home.php" class="submit-primary">Return Home</a>
+            <a href="track.php" class="submit-primary">Track My Report</a>
         </dialog>
 <?php require dirname(__DIR__).'/app/views/footer.php'; ?>

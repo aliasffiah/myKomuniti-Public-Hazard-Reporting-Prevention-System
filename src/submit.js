@@ -1,4 +1,3 @@
-// Show the extra category field only when Others is selected.
 const category = document.getElementById('category');
 const otherBox = document.getElementById('otherCategoryBox');
 const otherCategory = document.getElementById('otherCategory');
@@ -17,7 +16,7 @@ category.addEventListener('change', function () {
 
 
 category.dispatchEvent(new Event('change'));
-// Select and validate optional attachments.
+// Select and validate attachments.
 const attachments = document.getElementById('attachments');
 const dropArea = document.getElementById('dropArea');
 const fileError = document.getElementById('fileError');
@@ -80,42 +79,69 @@ dropArea.addEventListener('drop', function (event) {
     addFiles(event.dataTransfer.files);
 });
 
-// Native required checks handle empty inputs. Also reject values made of spaces.
-for (const id of ['reportTitle','description','location','otherCategory']) {
-    const input = document.getElementById(id);
-    const validate = () => input.setCustomValidity(
-        input.value && !input.value.trim() ? 'Enter text, not just spaces.' : ''
-    );
-    input.addEventListener('input', validate);
-    if (id === 'otherCategory') category.addEventListener('change', validate);
+function checkSpaces(event) {
+    const input = event.target;
+    input.setCustomValidity('');
+    if (input.value && !input.value.trim()) {
+        input.setCustomValidity('Enter text, not just spaces.');
+    }
 }
+for (const id of ['reportTitle', 'description', 'location', 'otherCategory']) {
+    document.getElementById(id).addEventListener('input', checkSpaces);
+}
+category.addEventListener('change', function () {
+    otherCategory.setCustomValidity('');
+});
 
 const form = document.getElementById('reportForm');
-form.addEventListener('submit', async event => {
-    event.preventDefault();
-    const error = document.getElementById('submitError');
-    const button = form.querySelector('button[type="submit"]');
-    if (button.disabled) return;
-    if (fileError.textContent && !confirm('Rejected files will be excluded. Submit with only the listed photos?')) return;
+const submitButton = form.querySelector('button[type="submit"]');
+const submitError = document.getElementById('submitError');
+
+function collectReport() {
     const data = new FormData(form);
     data.set('photoCount', String(selectedFiles.length));
-    for (const file of selectedFiles) data.append('photos[]', file);
-    button.disabled = true;
-    error.textContent = '';
+    for (const file of selectedFiles) {
+        data.append('photos[]', file);
+    }
+    return data;
+}
+
+async function sendReport() {
+    const response = await fetch(form.action, {
+        method: 'POST',
+        body: collectReport()
+    });
+    if (response.redirected) {
+        window.location.assign(response.url);
+        return;
+    }
+    if (response.status === 403) {
+        throw new Error('Reload this page and sign in again.');
+    }
+    const result = await response.json();
+    if (!response.ok || !result.id) {
+        throw new Error(result.error || 'Report not saved.');
+    }
+    submitButton.textContent = 'Submitted';
+    document.getElementById('successReference').textContent = 'Reference: R-' + result.id;
+    document.getElementById('successDialog').showModal();
+}
+
+form.addEventListener('submit', async function (event) {
+    // Stay on this page so residents can correct a mistake without retyping the form.
+    event.preventDefault();
+    if (submitButton.disabled) return;
+    if (fileError.textContent) {
+        const proceed = confirm('Rejected files will be excluded. Submit with only the listed photos?');
+        if (!proceed) return;
+    }
+
+    submitButton.disabled = true;
+    submitError.textContent = '';
     try {
-        const response = await fetch(form.action, {method:'POST', body:data});
-        if (response.redirected) {
-            window.location.assign(response.url);
-            return;
-        }
-        if (response.status === 403) throw Error('Reload this page and sign in again.');
-        const result = await response.json();
-        if (!response.ok || !result.id) throw Error(result.error || 'Report not saved.');
-        button.textContent = 'Submitted';
-        document.getElementById('successReference').textContent = 'Reference: R-' + result.id;
-        document.getElementById('successDialog').showModal();
-    } catch (err) {
-        error.textContent = err.message;
-        button.disabled = false;
+        await sendReport();
+    } catch (error) {
+        submitError.textContent = error.message;
+        submitButton.disabled = false;
     }
 });

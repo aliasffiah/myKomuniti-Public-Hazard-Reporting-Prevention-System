@@ -54,25 +54,24 @@ document.getElementById("cancelConfirm").addEventListener("click", function () {
 
 // Save only after the user confirms
 document.getElementById("yesSave").addEventListener("click", function () {
+    // Submit directly after confirmation so we do not open the dialog again.
     form.submit();
 });
 
 const photoKey = 'myKomunitiPhoto:' + document.getElementById('memberId').textContent.trim();
-// Profile photo is stored separately so editing other details will not remove it.
 const photoInput = document.getElementById('photoInput');
 const photo = document.getElementById('profilePhoto');
 const placeholder = document.getElementById('photoPlaceholder');
 const removePhoto = document.getElementById('removePhoto');
 function showPhoto() {
-<<<<<<< HEAD
     let savedPhoto;
-    try { savedPhoto = localStorage.getItem(photoKey); }
-    catch { message.textContent = 'Photo storage is unavailable in this browser.'; return; }
+    try {
+        savedPhoto = localStorage.getItem(photoKey);
+    } catch {
+        message.textContent = 'Photo storage is unavailable in this browser.';
+        return;
+    }
     if (savedPhoto && /^data:image\/(jpeg|png);base64,/i.test(savedPhoto)) {
-=======
-    const savedPhoto = localStorage.getItem(photoKey);
-    if (savedPhoto) {
->>>>>>> 26176a48fd3b023a479eba8fdeb6fe6501750826
         photo.src = savedPhoto;
         photo.hidden = false;
         placeholder.hidden = true;
@@ -99,24 +98,34 @@ photoInput.addEventListener('change', function () {
         message.textContent = 'The image must be 2 MB or smaller.';
         return;
     }
+    // FileReader converts the selected file into a data URL for this browser.
     const reader = new FileReader();
     reader.onload = function () {
-        const image = new Image();
-        image.onload = function () {
-            try {
-                localStorage.setItem(photoKey, reader.result);
-                showPhoto();
-                message.textContent = 'Profile picture updated.';
-            } catch (error) {
-                message.textContent = 'Unable to save the picture. Browser storage may be full.';
-            }
-        };
-        image.onerror = function () { message.textContent = 'Invalid image file.'; };
-        image.src = reader.result;
+        checkPhoto(reader.result);
     };
-    reader.onerror = function () { message.textContent = 'Unable to read the picture.'; };
+    reader.onerror = function () {
+        message.textContent = 'Unable to read the picture.';
+    };
     reader.readAsDataURL(file);
 });
+
+function checkPhoto(dataUrl) {
+    const image = new Image();
+    image.onerror = function () {
+        message.textContent = 'Invalid image file.';
+    };
+    image.onload = function () {
+        try {
+            localStorage.setItem(photoKey, dataUrl);
+            showPhoto();
+            message.textContent = 'Profile picture updated.';
+        } catch {
+            message.textContent = 'Unable to save the picture. Browser storage may be full.';
+        }
+    };
+    image.src = dataUrl;
+}
+
 removePhoto.addEventListener('click', function () {
     if (confirm('Remove your profile picture?')) {
         localStorage.removeItem(photoKey);

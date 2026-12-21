@@ -1,4 +1,3 @@
-// Both report pages read the same browser storage.
 const reportList = document.getElementById('newReports');
 const notice = document.getElementById('trackNotice');
 const solvedPage = reportList.dataset.solved === 'true';
@@ -29,6 +28,7 @@ function addButton(parent, text, className, action) {
     button.type = 'button';
     button.addEventListener('click', action);
 }
+// Create one visible card per report. addText uses textContent to display user text safely.
 function displayReport(report) {
     const card = addText(reportList, 'article', 'track-report', '');
     const heading = addText(card, 'div', 'track-report-heading', '');
@@ -70,6 +70,7 @@ function displayReport(report) {
         });
     }
 }
+
 function displayReports() {
     reportList.replaceChildren();
     try {
@@ -157,6 +158,13 @@ if (!solvedPage) {
     category.addEventListener('change', updateCategory);
     document.getElementById('cancelEditReport').addEventListener('click', function () { editDialog.close(); });
     document.getElementById('cancelDelete').addEventListener('click', function () { deleteDialog.close(); });
+    // Remove new files if the edit fails before the browser saves the report.
+    async function discardNewFiles(files) {
+        for (const file of files) {
+            await removeAttachment(file).catch(function () {});
+        }
+    }
+
     editForm.addEventListener('submit', async function (event) {
         event.preventDefault();
         const title = document.getElementById('editTitle').value.trim();
@@ -179,7 +187,7 @@ if (!solvedPage) {
                 } else storedFiles.push(file);
             }
             const reports = getReports();
-            // Recheck the latest stored status before saving.
+            
             for (const report of reports) {
                 if (report.id === selectedId && report.status === 'Pending') {
                     report.title = title;
@@ -203,10 +211,10 @@ if (!solvedPage) {
             }
             editDialog.close();
             displayReports();
-            for (const file of newFiles) await removeAttachment(file).catch(function () {});
+            await discardNewFiles(newFiles);
             showNotice('This report is no longer available for editing.');
         } catch (error) {
-            for (const file of newFiles) await removeAttachment(file).catch(function () {});
+            await discardNewFiles(newFiles);
             errorText.textContent = 'Unable to save your changes.';
         } finally { saveButton.disabled = false; }
     });
