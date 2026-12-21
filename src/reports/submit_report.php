@@ -10,24 +10,32 @@ function failSubmission(string $message, int $code = 422): void {
     echo json_encode(['error'=>$message]);
     exit;
 }
-$title = trim(field('reportTitle'));
-$details = trim(field('description'));
-$location = trim(field('location'));
-$severity = field('severity');
-$category = field('category');
-$other = trim(field('otherCategory'));
-if ($title === '' || $details === '' || $location === '' || mb_strlen($location)>255 ||
-    !in_array($severity,['Low','Medium','High'],true) || ($category==='Others' && $other==='')) {
-    failSubmission('Check all required fields and enter a location of at most 255 characters.');
+function requiredReportText(string $key, string $label): string {
+    $value = preg_replace('/^[\\s\\p{Z}]+|[\\s\\p{Z}]+$/u', '', field($key));
+    if ($value === null || $value === '' || str_contains($value, chr(0))) {
+        failSubmission("Please enter a valid $label.");
+    }
+    return $value;
 }
-if ($_FILES) failSubmission('Photo uploads are unavailable in this version.');
+$title = requiredReportText('reportTitle','title');
+$details = requiredReportText('description','description');
+$location = requiredReportText('location','location');
+if (mb_strlen($location,'UTF-8')>255) failSubmission('Location must be 255 characters or fewer.');
+$severity = field('severity');
+if (!in_array($severity,['Low','Medium','High'],true)) failSubmission('Select Low, Medium or High severity.');
+$category = field('category');
+$categoryRow = queryDB('SELECT category_id,category_name FROM hazard_categories WHERE category_name=?',[$category])->fetch();
+if (!$categoryRow || $categoryRow['category_name'] !== $category) failSubmission('Select an available category.');
+$categoryId = $categoryRow['category_id'];
+$other = $category==='Others' ? requiredReportText('otherCategory','custom category') : '';
+require __DIR__.'/upload_photo.php';
+$photos = validatePhotos();
+$stored = [];
 $description = $title."\n".($category==='Others' ? "Category: $other\n" : '').$details;
 if (strlen($description)>65535) failSubmission('Shorten the report description.');
 $uid = (int)$user['user_id'];
 $db = db();
 try {
-    $categoryId = queryDB('SELECT category_id FROM hazard_categories WHERE category_name=?',[$category])->fetchColumn();
-    if (!$categoryId) failSubmission('Select an available category.');
     $pending = queryDB("SELECT status_id FROM report_statuses WHERE status_name='Submitted (Pending)'")->fetchColumn();
     if (!$pending) throw new RuntimeException('Missing pending status');
     $db->beginTransaction();
@@ -36,10 +44,12 @@ try {
     $id = (int)$db->lastInsertId();
     queryDB('INSERT INTO report_status_history (report_id,status_id,changed_by_user_id)
              VALUES (?,?,?)',[$id,$pending,$uid]);
+    savePhotos($id, $photos, $stored);
     $db->commit();
     echo json_encode(['id'=>$id]);
 } catch (Throwable $error) {
     if ($db->inTransaction()) $db->rollBack();
+    foreach ($stored as $path) { if (is_file($path)) unlink($path); }
     error_log('Report submission error '.$error->getCode().' on line '.$error->getLine());
-    failSubmission('Unable to save the report. Check the database and seed data.',500);
+    failSubmission('Unable to save the report. Check database settings and upload folder permissions.',500);
 }

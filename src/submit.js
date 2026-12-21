@@ -17,16 +17,93 @@ category.addEventListener('change', function () {
 
 
 category.dispatchEvent(new Event('change'));
+// Select and validate optional attachments.
+const attachments = document.getElementById('attachments');
+const dropArea = document.getElementById('dropArea');
+const fileError = document.getElementById('fileError');
+let selectedFiles = [];
+function showFiles() {
+    const list = document.getElementById('fileList');
+    list.replaceChildren();
+    document.getElementById('fileCount').textContent = selectedFiles.length ? selectedFiles.length + ' file(s) selected' : 'No files selected';
+    selectedFiles.forEach(function (file, index) {
+        const item = document.createElement('li');
+        item.textContent = file.name;
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.textContent = 'Remove';
+        remove.addEventListener('click', function () {
+            selectedFiles.splice(index, 1);
+            fileError.textContent = '';
+            showFiles();
+        });
+        item.appendChild(remove);
+        list.appendChild(item);
+    });
+}
+function addFiles(files) {
+    // Validate new files before adding them to the list.
+    fileError.textContent = '';
+    if (selectedFiles.length + files.length > 5) {
+        fileError.textContent = 'You can select up to 5 files only.';
+        return;
+    }
+    for (const file of files) {
+        const extension = file.name.toLowerCase().split('.').pop();
+        const allowed = ['jpg', 'jpeg', 'png'];
+        if (!file.name.includes('.') || !allowed.includes(extension)) {
+            fileError.textContent = 'Only JPG and PNG files are allowed.';
+            return;
+        }
+        if (!file.size || file.size > 5 * 1024 * 1024) {
+            fileError.textContent = 'Each file must be 5 MB or smaller.';
+            return;
+        }
+    }
+    for (const file of files) {
+        selectedFiles.push(file);
+    }
+    showFiles();
+}
+attachments.addEventListener('change', function () {
+    addFiles(attachments.files);
+    attachments.value = '';
+});
+dropArea.addEventListener('dragover', function (event) {
+    event.preventDefault();
+    dropArea.classList.add('dragging');
+});
+dropArea.addEventListener('dragleave', function () { dropArea.classList.remove('dragging'); });
+dropArea.addEventListener('drop', function (event) {
+    event.preventDefault();
+    dropArea.classList.remove('dragging');
+    addFiles(event.dataTransfer.files);
+});
+
+// Native required checks handle empty inputs. Also reject values made of spaces.
+for (const id of ['reportTitle','description','location','otherCategory']) {
+    const input = document.getElementById(id);
+    const validate = () => input.setCustomValidity(
+        input.value && !input.value.trim() ? 'Enter text, not just spaces.' : ''
+    );
+    input.addEventListener('input', validate);
+    if (id === 'otherCategory') category.addEventListener('change', validate);
+}
+
 const form = document.getElementById('reportForm');
 form.addEventListener('submit', async event => {
     event.preventDefault();
     const error = document.getElementById('submitError');
     const button = form.querySelector('button[type="submit"]');
     if (button.disabled) return;
+    if (fileError.textContent && !confirm('Rejected files will be excluded. Submit with only the listed photos?')) return;
+    const data = new FormData(form);
+    data.set('photoCount', String(selectedFiles.length));
+    for (const file of selectedFiles) data.append('photos[]', file);
     button.disabled = true;
     error.textContent = '';
     try {
-        const response = await fetch(form.action, {method:'POST', body:new FormData(form)});
+        const response = await fetch(form.action, {method:'POST', body:data});
         if (response.redirected) {
             window.location.assign(response.url);
             return;

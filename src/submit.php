@@ -8,12 +8,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 $title = 'myKomuniti - Submit Report';
 $styles = ['submit.css', 'report-tools.css'];
-$scripts = ['session-ui.js', 'submit.js'];
+$scripts = ['session-ui.js', 'submit.js?v=5'];
 require dirname(__DIR__).'/app/views/header.php';
 ?>
 <main class="submit-page">
         <h1>Submit Report</h1>
-        <form id="reportForm" class="submit-card" method="post" action="submit.php">
+        <form id="reportForm" class="submit-card" method="post" enctype="multipart/form-data" action="submit.php">
             <?= tokenInput() ?>
             <div class="submit-grid">
                 <div>
@@ -36,11 +36,9 @@ require dirname(__DIR__).'/app/views/header.php';
                     <label for="category">Category*</label>
                     <select name="category" id="category" required>
                         <option value="">Select category...</option>
-                        <option>Flood</option>
-                        <option>Drainage</option>
-                        <option>Road damage</option>
-                        <option>Fallen tree</option>
-                        <option>Others</option>
+                        <?php foreach (queryDB('SELECT category_name FROM hazard_categories ORDER BY category_id') as $row): ?>
+                            <option><?= escape($row['category_name']) ?></option>
+                        <?php endforeach; ?>
                     </select>
                     <div id="otherCategoryBox" hidden>
                         <label for="otherCategory">Please specify the category*</label>
@@ -48,7 +46,15 @@ require dirname(__DIR__).'/app/views/header.php';
                     </div>
                 </div>
             </div>
-            <p class="demo-label">Photo uploads are unavailable in this version.</p>
+            <label for="attachments">Attachments (optional)</label>
+            <div id="dropArea" class="submit-upload">
+                <label class="submit-file-button" for="attachments">Choose files</label>
+                <input id="attachments" type="file" accept=".jpg,.jpeg,.png" multiple>
+                <div><p>Drag and drop photos here, or browse to upload</p><small>JPG or PNG · Up to 5 files · Maximum 5 MB per file</small></div>
+                <span id="fileCount">No files selected</span>
+            </div>
+            <ul id="fileList" class="submit-file-list"></ul>
+            <p id="fileError" role="alert" class="submit-error"></p>
             <div class="submit-actions"><button type="submit">Submit Report</button></div>
             <p id="submitError" role="alert" class="submit-error"></p>
         </form>
