@@ -14,7 +14,7 @@ function db(): PDO {
     $username = getenv('MK_USER');
     $password = getenv('MK_PASSWORD');
     if (!$port) {
-        $port = 3307;
+        $port = 3306;
     }
     if (!$username) {
         $address = $_SERVER['REMOTE_ADDR'] ?? '';
