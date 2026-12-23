@@ -49,5 +49,6 @@ try {
     }
     error_log('Report cancellation error '.$error->getCode().' on line '.$error->getLine());
     $_SESSION['notice'] = 'Could not confirm cancellation. Check the current status before retrying.';
+}
 
 redirectTo('track.php');
