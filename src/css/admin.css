@@ -98,3 +98,20 @@
     .monthly-actions { flex-wrap: wrap; }
 }
 
+
+/* Align priority reports with the heading. */
+.priority-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; padding:16px 20px; }
+.priority-heading h2 { padding:0; }
+.priority-info { flex:1; min-width:0; overflow-wrap:anywhere; }
+.priority-info a { display:block; color:#202c40; font-weight:bold; margin-bottom:5px; }
+.priority-info a:hover { text-decoration:underline; }
+.priority-link { background:#2864ee; color:white; font-size:14px; font-weight:bold; padding:9px 16px; border-radius:24px; }
+.priority-link:hover { background:#1d4ed8; }
+.priority-severity { color:#a52222; background:#fcecec; padding:4px 10px; border-radius:14px; }
+.priority-status { width:160px; text-align:center; }
+.priority-empty { border-top:1px solid #e3eaf3; text-align:center; margin:0; padding:28px 20px; color:#64748b; }
+@media (max-width:600px) {
+    .priority-row { flex-wrap:wrap; gap:10px; }
+    .priority-info { flex-basis:100%; }
+    .priority-status { width:auto; flex:1; font-size:14px; }
+}

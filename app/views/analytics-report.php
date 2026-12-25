@@ -1,39 +1,26 @@
 <?php
 if (!defined('MK_APP') || $page !== 'analytics') { http_response_code(404); exit; }
 requireUser('ADMIN');
-// The screen and PDF share this file. "an-screen" is web only, "an-pdf" is PDF/print only.
 
-$duration = 'analyticsDuration';
-
-// Bar charts: always list the five categories, even with zero reports.
+// Show all five categories.
 $colors = ['Flood'=>'#1d5cf0', 'Drainage'=>'#0e93b0', 'Road damage'=>'#e07b08', 'Fallen tree'=>'#1faf4b', 'Others'=>'#64748b'];
 $charts = $data['groups'];
 $charts['Category'] = array_merge(array_fill_keys(array_keys($colors), 0), $charts['Category']);
 
-// Resolution chart: by week for one month, by month for "All months".
-$byWeek = $month !== '';
-$periods = $byWeek ? [1=>[], 2=>[], 3=>[], 4=>[]] : [];
-$resolved = [];
-$processed = [];
-foreach ($data['reports'] as $item) {
-    $date = strtotime($item['created_at']);
-    // Week 1 = days 1-7, Week 2 = 8-14, Week 3 = 15-21, Week 4 = 22 onwards.
-    $key = $byWeek ? min(4, (int)ceil(date('j', $date) / 7)) : date('Y-m', $date);
-    if (!isset($periods[$key])) $periods[$key] = [];
-    if ($item['Resolution'] !== null) { $periods[$key][] = $item['Resolution']; $resolved[] = $item['Resolution']; }
-    if ($item['Processing'] !== null) $processed[] = $item['Processing'];
-}
-ksort($periods);
-$weekly = [];
-foreach ($periods as $key => $times) {
-    $label = $byWeek ? 'Week '.$key : date('M Y', strtotime($key.'-01'));
-    $weekly[$label] = $times ? array_sum($times) / count($times) : null;
-}
+// Calculate in seconds and round only for display.
+$weekly = resolutionChart($data['reports'], $month !== '');
 $longest = max(array_merge([0], array_values($weekly)));
-$average = $resolved ? array_sum($resolved) / count($resolved) : null;
-$processing = $processed ? array_sum($processed) / count($processed) : null;
+$average = $data['meanSeconds']['Resolution'];
+$processing = $data['meanSeconds']['Processing'];
+$resolvedCount = $data['averages']['Resolution']['count'];
 
-// Month dropdown: the last 12 months, plus the selected one if it is older.
+// The most reported category comes first.
+if ($data['total'] > 0) {
+    $resolvedPercent = round(100 * $resolvedCount / $data['total']);
+    $topCategory = array_key_first($data['groups']['Category']);
+}
+
+// Show the last 12 months plus any older selection.
 $months = ['' => 'All months'];
 for ($i = 0; $i < 12; $i++) {
     $time = strtotime(date('Y-m-01')." -$i months");
@@ -101,10 +88,19 @@ if ($month !== '') $months[$month] = $period;
         <div class="an-scroll">
         <?php foreach ($charts as $group => $counts): ?>
         <table class="an-bars" data-group="<?= $group ?>"<?= $group === 'Category' ? '' : ' hidden' ?>>
-            <?php foreach ($counts as $name => $count): ?>
+            <?php
+            // Set the longest bar to 100%.
+            $largest = max(1, max($counts));
+            foreach ($counts as $name => $count):
+                $width = round(100 * $count / $largest);
+                $color = '#1d5cf0';
+                if ($group === 'Category') {
+                    $color = $colors[$name] ?? '#64748b';
+                }
+            ?>
             <tr>
                 <td style="width:30%"><?= escape((string)$name) ?></td>
-                <td><div class="an-track"><div class="an-fill" style="width:<?= round(100 * $count / max($counts)) ?>%;background:<?= $group === 'Category' ? ($colors[$name] ?? '#64748b') : '#1d5cf0' ?>"></div></div></td>
+                <td><div class="an-track"><div class="an-fill" style="width:<?= $width ?>%;background:<?= $color ?>"></div></div></td>
                 <td style="width:10%;text-align:right"><strong><?= $count ?></strong></td>
             </tr>
             <?php endforeach; ?>
@@ -115,13 +111,23 @@ if ($month !== '') $months[$month] = $period;
 </td>
 <td>
     <div class="an-card">
-        <span class="an-badge">Avg. <?= $duration($average, true) ?></span>
+        <span class="an-badge">Avg. <?= analyticsDuration($average, true) ?></span>
         <h3>Average resolution time</h3>
         <div class="an-chart-scroll"><table class="an-columns">
             <tr>
-            <?php foreach ($weekly as $seconds): ?>
-                <td><strong><?= $seconds === null ? '-' : $duration($seconds) ?></strong>
-                    <div class="an-column" style="height:<?= $longest ? round(140 * $seconds / $longest) : 0 ?>px"></div></td>
+            <?php foreach ($weekly as $seconds):
+                // A dash means no data. Zero is a valid time.
+                $duration = '-';
+                $height = 0;
+                if ($seconds !== null) {
+                    $duration = analyticsDuration($seconds);
+                    if ($longest) {
+                        $height = round(140 * $seconds / $longest);
+                    }
+                }
+            ?>
+                <td><strong><?= $duration ?></strong>
+                    <div class="an-column" style="height:<?= $height ?>px"></div></td>
             <?php endforeach; ?>
             </tr>
             <tr>
@@ -167,17 +173,17 @@ if ($month !== '') $months[$month] = $period;
     <div class="an-summary">
         <table><tr>
             <td><strong><?= $data['total'] ?></strong>Reports received</td>
-            <td><strong><?= count($resolved) ?></strong>Resolved (<?= round(100 * count($resolved) / $data['total']) ?>%)</td>
-            <td><strong><?= $duration($average, true) ?></strong>Avg. resolution time</td>
-            <td><strong><?= $duration($processing, true) ?></strong>Avg. processing time</td>
-            <td><strong><?= escape((string)array_keys($data['groups']['Category'])[0]) ?></strong>Most reported hazard</td>
+            <td><strong><?= $resolvedCount ?></strong>Resolved (<?= $resolvedPercent ?>%)</td>
+            <td><strong><?= analyticsDuration($average, true) ?></strong>Avg. resolution time</td>
+            <td><strong><?= analyticsDuration($processing, true) ?></strong>Avg. processing time</td>
+            <td><strong><?= escape((string)$topCategory) ?></strong>Most reported hazard</td>
         </tr></table>
     </div>
     <?php endif; ?>
 </div>
 
 <?php if ($data['total']):
-// Build the monitoring table once, then use it in both the popup and the PDF.
+// Use the same table in the popup and PDF.
 ob_start(); ?>
 <table class="monitor-details">
 <thead><tr><th>ID</th><th>Submitted (MYT)</th><th>Category</th><th>Location</th><th>Severity</th><th>Status</th><th>Processing</th><th>Resolution</th></tr></thead>

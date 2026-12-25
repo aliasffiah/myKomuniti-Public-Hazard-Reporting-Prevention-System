@@ -5,12 +5,14 @@ if (!defined('MK_APP') || $page !== 'managereport') {
 }
 requireUser('ADMIN');
 
-$report = adminReports('', 0, $id)[0] ?? null;
+// The ID identifies one report.
+$selectedRows = adminReports('', 0, $id);
+$report = $selectedRows[0] ?? null;
 if (!$report) {
     $notice = 'Report not found.';
     return;
 }
-// Separate queries prevent repeated notes when a report has several photos.
+// Load photos separately to avoid repeating notes.
 $photos = queryDB('SELECT photo_id FROM report_photos WHERE report_id=?', [$id])->fetchAll();
 $notes = queryDB('SELECT a.*, u.name FROM report_actions a
     JOIN users u ON u.user_id=a.admin_id WHERE a.report_id=?
@@ -18,6 +20,7 @@ $notes = queryDB('SELECT a.*, u.name FROM report_actions a
 $history = queryDB('SELECT h.changed_at, s.status_name FROM report_status_history h
     JOIN report_statuses s ON s.status_id=h.status_id WHERE h.report_id=?
     ORDER BY h.history_id', [$id])->fetchAll();
+// Find matching IDs using the same rule as the list.
 $matches = queryDB('SELECT earlier.report_id FROM hazard_reports r
     JOIN report_statuses s ON s.status_id=r.status_id
     JOIN hazard_reports earlier ON earlier.category_id=r.category_id

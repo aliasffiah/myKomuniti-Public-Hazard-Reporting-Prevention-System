@@ -5,13 +5,17 @@ if (!defined('MK_APP') || $page !== 'managereport') {
 }
 requireUser('ADMIN');
 
-// FR-14. A follow-up note does not advance the status.
+// FR-14. Adding a note keeps the same status.
 function addAction($id, $adminId, $text) {
     $text = trim($text);
     if ($text === '' || strlen($text) > 65535) {
         return 'Enter a note that fits the database text field.';
     }
+    // Save the note only if the report exists.
     $result = queryDB('INSERT INTO report_actions (report_id,admin_id,action_note)
         SELECT report_id, ?, ? FROM hazard_reports WHERE report_id=?', [$adminId,$text,$id]);
-    return $result->rowCount() === 1 ? 'Follow-up saved.' : 'Report not found.';
+    if ($result->rowCount() === 1) {
+        return 'Follow-up saved.';
+    }
+    return 'Report not found.';
 }

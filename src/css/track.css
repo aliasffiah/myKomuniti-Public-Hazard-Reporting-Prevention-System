@@ -1,4 +1,4 @@
-/* TRACK REPORT PAGE */
+/* Track report page */
 .track-container {
     max-width: 1040px;
     width: 90%;
@@ -158,7 +158,7 @@
     }
 }
 
-/* Scroll through all submitted and completed reports */
+/* Scroll through reports. */
 .track-list { max-height: 650px; overflow-y: auto; padding: 3px 8px 3px 3px; scrollbar-gutter: stable; }
 #newReports:not(:empty) { margin-bottom: 18px; }
 .track-report { overflow-wrap: anywhere; }

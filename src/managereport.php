@@ -1,7 +1,7 @@
 <?php
 define('MK_APP', true);
 $page = 'managereport';
-require __DIR__.'/session.php'; // Checks admin role and POST token before any changes.
+require __DIR__.'/session.php'; // Check admin access and the form token.
 require __DIR__.'/reports/get_admin_reports.php';
 require __DIR__.'/reports/update_status.php';
 require __DIR__.'/reports/add_action.php';
@@ -9,12 +9,15 @@ require __DIR__.'/reports/add_action.php';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id = filter_var(field('report_id'), FILTER_VALIDATE_INT);
     if (!$id || $id < 1) redirectTo('managereport.php');
+    // Use the admin ID from the session for both forms.
+    $adminId = $user['user_id'];
+    $action = field('action');
     try {
-        if (field('action') === 'update_status') {
+        if ($action === 'update_status') {
             $expected = filter_var(field('expected_status_id'), FILTER_VALIDATE_INT);
-            $message = updateStatus($id, $user['user_id'], $expected);
-        } elseif (field('action') === 'add_action') {
-            $message = addAction($id, $user['user_id'], field('action_note'));
+            $message = updateStatus($id, $adminId, $expected);
+        } elseif ($action === 'add_action') {
+            $message = addAction($id, $adminId, field('action_note'));
         } else {
             http_response_code(400);
             exit('Unknown action.');
@@ -24,6 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $message = 'Could not save changes. Refresh and try again.';
     }
     $_SESSION['notice'] = $message;
+    // Redirect so refreshing cannot save the note twice.
     redirectTo('managereport.php?id='.$id);
 }
 if (isset($_GET['photo_id'])) require __DIR__.'/reports/view_photo.php';

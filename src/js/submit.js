@@ -1,22 +1,21 @@
 const category = document.getElementById('category');
 const otherBox = document.getElementById('otherCategoryBox');
 const otherCategory = document.getElementById('otherCategory');
-category.addEventListener('change', function () {
-    if (category.value === 'Others') {
-        otherBox.hidden = false;
-        otherCategory.disabled = false;
-        otherCategory.required = true;
-    } else {
-        otherBox.hidden = true;
-        otherCategory.disabled = true;
-        otherCategory.required = false;
+// Show the extra field for "Others".
+function updateCategory() {
+    const needsDetails = category.value === 'Others';
+    otherBox.hidden = !needsDetails;
+    otherCategory.disabled = !needsDetails;
+    otherCategory.required = needsDetails;
+    otherCategory.setCustomValidity('');
+    if (!needsDetails) {
         otherCategory.value = '';
     }
-});
+}
+category.addEventListener('change', updateCategory);
+updateCategory();
 
-
-category.dispatchEvent(new Event('change'));
-// Select and validate attachments.
+// Check attachments.
 const attachments = document.getElementById('attachments');
 const dropArea = document.getElementById('dropArea');
 const fileError = document.getElementById('fileError');
@@ -24,7 +23,11 @@ let selectedFiles = [];
 function showFiles() {
     const list = document.getElementById('fileList');
     list.replaceChildren();
-    document.getElementById('fileCount').textContent = selectedFiles.length ? selectedFiles.length + ' file(s) selected' : 'No files selected';
+    const counter = document.getElementById('fileCount');
+    counter.textContent = 'No files selected';
+    if (selectedFiles.length > 0) {
+        counter.textContent = selectedFiles.length + ' file(s) selected';
+    }
     selectedFiles.forEach(function (file, index) {
         const item = document.createElement('li');
         item.textContent = file.name;
@@ -40,22 +43,32 @@ function showFiles() {
         list.appendChild(item);
     });
 }
+
+// PHP checks the file contents again on upload.
+function photoError(file) {
+    const extension = file.name.toLowerCase().split('.').pop();
+    const allowed = ['jpg', 'jpeg', 'png'];
+    if (!file.name.includes('.') || !allowed.includes(extension)) {
+        return 'Only JPG and PNG files are allowed.';
+    }
+    const maxBytes = 5 * 1024 * 1024;
+    if (!file.size || file.size > maxBytes) {
+        return 'Each file must be 5 MB or smaller.';
+    }
+    return '';
+}
+
 function addFiles(files) {
-    // Validate new files before adding them to the list.
+    // Add files only if they all pass.
     fileError.textContent = '';
     if (selectedFiles.length + files.length > 5) {
         fileError.textContent = 'You can select up to 5 files only.';
         return;
     }
     for (const file of files) {
-        const extension = file.name.toLowerCase().split('.').pop();
-        const allowed = ['jpg', 'jpeg', 'png'];
-        if (!file.name.includes('.') || !allowed.includes(extension)) {
-            fileError.textContent = 'Only JPG and PNG files are allowed.';
-            return;
-        }
-        if (!file.size || file.size > 5 * 1024 * 1024) {
-            fileError.textContent = 'Each file must be 5 MB or smaller.';
+        const error = photoError(file);
+        if (error) {
+            fileError.textContent = error;
             return;
         }
     }
@@ -89,14 +102,13 @@ function checkSpaces(event) {
 for (const id of ['reportTitle', 'description', 'location', 'otherCategory']) {
     document.getElementById(id).addEventListener('input', checkSpaces);
 }
-category.addEventListener('change', function () {
-    otherCategory.setCustomValidity('');
-});
+
 
 const form = document.getElementById('reportForm');
 const submitButton = form.querySelector('button[type="submit"]');
 const submitError = document.getElementById('submitError');
 
+// Send the form, token and photos together.
 function collectReport() {
     const data = new FormData(form);
     data.set('photoCount', String(selectedFiles.length));
@@ -106,6 +118,7 @@ function collectReport() {
     return data;
 }
 
+// Wait for the ticket ID before showing success.
 async function sendReport() {
     const response = await fetch(form.action, {
         method: 'POST',
@@ -128,7 +141,7 @@ async function sendReport() {
 }
 
 form.addEventListener('submit', async function (event) {
-    // Stay on this page so residents can correct a mistake without retyping the form.
+    // Keep the form filled in so the user can retry.
     event.preventDefault();
     if (submitButton.disabled) return;
     if (fileError.textContent) {

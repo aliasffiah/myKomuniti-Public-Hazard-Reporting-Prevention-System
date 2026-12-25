@@ -7,12 +7,12 @@ if (!defined('MK_APP')) { http_response_code(404); exit; }
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= escape($title) ?></title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/style.css?v=<?= filemtime(__DIR__.'/../../src/css/style.css') ?>">
     <?php foreach ($styles as $style): ?>
-    <link rel="stylesheet" href="<?= $style ?>">
+    <link rel="stylesheet" href="css/<?= $style ?>">
     <?php endforeach; ?>
     <?php foreach ($scripts as $script): ?>
-    <script src="<?= $script ?>" defer></script>
+    <script src="js/<?= $script ?>" defer></script>
     <?php endforeach; ?>
 </head>
 <body<?= in_array($page,['admindashboard','managereport','analytics'],true) ? ' class="admin-page"' : '' ?> data-member="<?= (int)($user['user_id'] ?? 0) ?>" data-role="<?= escape($user['role_name'] ?? '') ?>">

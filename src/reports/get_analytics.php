@@ -2,8 +2,8 @@
 if (!defined('MK_APP') || $page !== 'analytics') { http_response_code(404); exit; }
 requireUser('ADMIN');
 
-// One result per report. The earliest review is the processing milestone.
-// Later actions and photos must never increase the number of reports.
+// Use the first review to measure processing time.
+// Count each report once, even with several photos or notes.
 function analyticsRows(PDO $db, string $month): array {
     $sql = "SELECT r.report_id, r.location, r.severity, r.created_at, r.resolved_at,
                    c.category_name, s.status_name,
@@ -17,7 +17,7 @@ function analyticsRows(PDO $db, string $month): array {
             JOIN report_statuses s ON s.status_id = r.status_id";
     $params = [];
     if ($month !== '') {
-        // A report submitted in May and resolved in June belongs to May.
+        // Group reports by submission month.
         $start = new DateTimeImmutable($month.'-01');
         $sql .= ' WHERE r.created_at >= ? AND r.created_at < ?';
         $params = [$start->format('Y-m-d'), $start->modify('+1 month')->format('Y-m-d')];
@@ -30,14 +30,31 @@ function analyticsRows(PDO $db, string $month): array {
 function elapsedSeconds($start, $end) {
     if (!$start || !$end) return null;
     $zone = new DateTimeZone('Asia/Kuala_Lumpur');
-    $seconds = (new DateTimeImmutable($end, $zone))->getTimestamp()
-             - (new DateTimeImmutable($start, $zone))->getTimestamp();
-    return $seconds >= 0 ? $seconds : null;
+    $startTime = new DateTimeImmutable($start, $zone);
+    $endTime = new DateTimeImmutable($end, $zone);
+    $seconds = $endTime->getTimestamp() - $startTime->getTimestamp();
+    if ($seconds < 0) {
+        return null;
+    }
+    return $seconds;
 }
 
+// Show the full time, even past 24 hours.
 function durationLabel($seconds): string {
     if ($seconds === null) return 'N/A';
-    return sprintf('%dh %02dm %02ds', intdiv($seconds,3600), intdiv($seconds % 3600,60), $seconds % 60);
+    $hours = intdiv($seconds, 3600);
+    $minutes = intdiv($seconds % 3600, 60);
+    $remainingSeconds = $seconds % 60;
+    return sprintf('%dh %02dm %02ds', $hours, $minutes, $remainingSeconds);
+}
+
+// Count zero times but skip missing ones.
+function meanSeconds(array $times) {
+    $count = count($times);
+    if ($count === 0) {
+        return null;
+    }
+    return array_sum($times) / $count;
 }
 
 function buildAnalytics(array $rows): array {
@@ -49,42 +66,109 @@ function buildAnalytics(array $rows): array {
         foreach ($columns as $group => $column) {
             $label = trim($row[$column]);
             if ($label === '') $label = 'Unspecified';
-            $groups[$group][$label] = ($groups[$group][$label] ?? 0) + 1;
+            if (!isset($groups[$group][$label])) {
+                $groups[$group][$label] = 0;
+            }
+            $groups[$group][$label]++;
         }
         $row['Processing'] = elapsedSeconds($row['created_at'], $row['reviewed_at']);
         $row['Resolution'] = elapsedSeconds($row['created_at'], $row['resolved_at']);
-        foreach (['Processing','Resolution'] as $metric) {
-            // A missing timestamp is different from a genuine zero-second result.
-            if ($row[$metric] !== null) $times[$metric][] = $row[$metric];
+        if ($row['Processing'] !== null) {
+            $times['Processing'][] = $row['Processing'];
+        }
+        if ($row['Resolution'] !== null) {
+            $times['Resolution'][] = $row['Resolution'];
         }
         $details[] = $row;
     }
-    foreach ($columns as $group => $column) arsort($groups[$group]);
+    // Sort counts from highest to lowest and keep their labels.
+    foreach (array_keys($groups) as $group) {
+        arsort($groups[$group]);
+    }
+    $means = [];
     $averages = [];
     foreach ($times as $name => $samples) {
-        $count = count($samples);
-        $average = $count ? (int)round(array_sum($samples) / $count) : null;
-        $averages[$name] = ['time'=>durationLabel($average), 'count'=>$count];
+        $seconds = meanSeconds($samples);
+        $means[$name] = $seconds;
+        $time = 'N/A';
+        if ($seconds !== null) {
+            $time = durationLabel((int) round($seconds));
+        }
+        $averages[$name] = ['time'=>$time, 'count'=>count($samples)];
     }
-    return ['groups'=>$groups, 'averages'=>$averages, 'reports'=>$details, 'total'=>count($rows)];
+    return ['meanSeconds'=>$means, 'groups'=>$groups, 'averages'=>$averages, 'reports'=>$details, 'total'=>count($rows)];
 }
 
-// Use seconds for short intervals, including a genuine zero.
+// Week 4 runs from day 22 to the end of the month.
+function resolutionChart(array $reports, bool $byWeek) {
+    $periods = [];
+    if ($byWeek) {
+        $periods = [1=>[], 2=>[], 3=>[], 4=>[]];
+    }
+    foreach ($reports as $item) {
+        $date = strtotime($item['created_at']);
+        if ($byWeek) {
+            $day = (int) date('j', $date);
+            $key = min(4, (int) ceil($day / 7));
+        } else {
+            $key = date('Y-m', $date);
+        }
+        if (!isset($periods[$key])) {
+            $periods[$key] = [];
+        }
+        if ($item['Resolution'] !== null) {
+            $periods[$key][] = $item['Resolution'];
+        }
+    }
+    ksort($periods);
+    $chart = [];
+    foreach ($periods as $key => $times) {
+        if ($byWeek) {
+            $label = 'Week '.$key;
+        } else {
+            $label = date('M Y', strtotime($key.'-01'));
+        }
+        $chart[$label] = meanSeconds($times);
+    }
+    return $chart;
+}
+
+// Use short labels on charts and full labels in summaries.
 function analyticsDuration($seconds, $long = false) {
     if ($seconds === null) return 'N/A';
-    if ($seconds >= 3600) {
-        $days = $seconds >= 86400;
-        $value = round($seconds / ($days ? 86400 : 3600), 1);
-        $unit = $days ? 'day' : 'hour';
-        if (!$long) return $value.($days ? ' d' : ' h');
-        return $value.' '.$unit.($value == 1 ? '' : 's');
+    if ($seconds >= 86400) {
+        $value = round($seconds / 86400, 1);
+        $unit = 'day';
+        $short = 'd';
+    } elseif ($seconds >= 3600) {
+        $value = round($seconds / 3600, 1);
+        $unit = 'hour';
+        $short = 'h';
+    } else {
+        $total = (int) round($seconds);
+        if ($total === 0 && $seconds > 0) {
+            return $long ? '<1 second' : '<1 s';
+        }
+        if ($total === 3600) {
+            return $long ? '1 hour' : '1 h';
+        }
+        $minutes = intdiv($total, 60);
+        $rest = $total % 60;
+        if ($minutes && $rest) {
+            if ($long) return "$minutes min $rest sec";
+            return $minutes.'m '.$rest.'s';
+        }
+        if ($minutes) {
+            $value = $minutes;
+            $unit = 'minute';
+            $short = 'm';
+        } else {
+            $value = $rest;
+            $unit = 'second';
+            $short = 's';
+        }
     }
-    $total = (int) round($seconds);
-    if ($total === 0 && $seconds > 0) return $long ? '<1 second' : '<1 s';
-    if ($total === 3600) return $long ? '1 hour' : '1 h';
-    $minutes = intdiv($total, 60);
-    $rest = $total % 60;
-    if (!$minutes) return $rest.($long ? ($rest === 1 ? ' second' : ' seconds') : ' s');
-    if (!$rest) return $minutes.($long ? ($minutes === 1 ? ' minute' : ' minutes') : ' m');
-    return $long ? "$minutes min $rest sec" : $minutes.'m '.$rest.'s';
+    if (!$long) return "$value $short";
+    if ($value != 1) $unit .= 's';
+    return "$value $unit";
 }

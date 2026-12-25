@@ -1,4 +1,4 @@
-/* UPDATE PROFILE */
+/* Update profile */
 #profileView[hidden],
 #profileEdit[hidden] {
     display: none;
@@ -14,7 +14,7 @@
     background-color: #eef4ff;
 }
 
-/* CONFIRM CHANGES POP-UP */
+/* Confirm changes pop-up */
 .profile-confirm {
     width: 90%;
     max-width: 500px;

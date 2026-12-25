@@ -1,4 +1,4 @@
-// Revalidate a restored page against the current server session.
+// Check the session when returning to a cached page.
 window.addEventListener('pageshow', event => {
     if (event.persisted) window.location.reload();
 });

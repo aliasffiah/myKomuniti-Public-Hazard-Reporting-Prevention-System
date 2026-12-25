@@ -2,6 +2,7 @@
 if (!defined('MK_APP')) { http_response_code(404); exit; }
 
 require_once __DIR__.'/config/database.php';
+// Log technical details and show a simple error.
 ini_set('display_errors','0');
 set_exception_handler(function(Throwable $e) {
     error_log('myKomuniti error '.$e->getCode().' at '.$e->getFile().':'.$e->getLine());
@@ -9,7 +10,7 @@ set_exception_handler(function(Throwable $e) {
     exit('Service unavailable. Check database setup and server logs.');
 });
 
-// Use cookies for the session ID and limit the cookie to this application.
+// Limit the session cookie to this app.
 ini_set('session.use_strict_mode','1');
 ini_set('session.use_trans_sid','0');
 ini_set('session.use_only_cookies','1');
@@ -45,11 +46,13 @@ if (isset($_SESSION['user_id'])) {
     }
 }
 
+// Link each form to the current session.
 if (!isset($_SESSION['csrf'])) {
     $_SESSION['csrf'] = bin2hex(random_bytes(32));
 }
 
 
+// Show user input as text in HTML.
 function escape($text): string {
     return htmlspecialchars($text ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
@@ -69,7 +72,9 @@ function tokenInput() {
 }
 function requireUser($role = null) {
     global $user;
-    if (!$user) redirectTo('login.php');
+    if (!$user) {
+        redirectTo('login.php');
+    }
     if ($role && $user['role_name'] !== $role) {
         http_response_code(403);
         exit('Access denied. <a href="profile.php">My profile</a>');
@@ -78,6 +83,7 @@ function requireUser($role = null) {
 
 $user = null;
 if (isset($_SESSION['user_id'])) {
+    // Check the latest role on every request.
     $user = queryDB('SELECT user_id,name,email,phone_no,address,role_id,role_name
         FROM users JOIN roles USING(role_id) WHERE user_id=?',[$_SESSION['user_id']])->fetch();
     if (!$user || !in_array($user['role_name'],['ADMIN','RESIDENT'],true)) {
@@ -87,11 +93,11 @@ if (isset($_SESSION['user_id'])) {
     $_SESSION['last_activity'] = time();
 }
 $admin = $user && $user['role_name']==='ADMIN';
-// A confirmation message should appear once after a redirect.
+// Show the message once after redirecting.
 $notice = $_SESSION['notice'] ?? '';
 unset($_SESSION['notice']);
 
-// 4. FR-03: decide which pages the visitor can open.
+// FR-03. Check who can open each page.
 switch ($page) {
     case 'home':
     case 'login':
@@ -125,7 +131,9 @@ if ($page === 'login' && isset($_GET['expired'])) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!hash_equals($_SESSION['csrf'], field('csrf'))) {
+    // Reject forms with a missing or invalid token.
+    $submittedToken = field('csrf');
+    if (!hash_equals($_SESSION['csrf'], $submittedToken)) {
         http_response_code(403);
         exit('Session expired. Reload the form and try again.');
     }

@@ -12,14 +12,21 @@ function openDashboard(string $role): void {
 }
 
 function validEmail(string $email): bool {
-    return strlen($email) <= 150 && filter_var($email, FILTER_VALIDATE_EMAIL);
+    if (strlen($email) > 150) {
+        return false;
+    }
+    return filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
 }
 
-// FR-02: The login form calls its email input "username".
+// FR-02. The username field holds the email.
 function loginAccount(): void {
     $email = strtolower(trim(field('username')));
     $password = field('password');
-    if (!validEmail($email) || strlen($password) > 72 || str_contains($password, chr(0))) {
+    // Bcrypt accepts up to 72 bytes.
+    if (!validEmail($email)) {
+        return;
+    }
+    if (strlen($password) > 72 || str_contains($password, chr(0))) {
         return;
     }
 
@@ -30,18 +37,20 @@ function loginAccount(): void {
         return;
     }
 
+    // Check the password against its saved hash.
     $hash = $account['password_hash'];
     if (!password_verify($password, $hash)) {
         return;
     }
 
+    // Update old hashes after a successful login.
     if (password_needs_rehash($hash, PASSWORD_BCRYPT)) {
         $newHash = password_hash($password, PASSWORD_BCRYPT);
         $sql = 'UPDATE users SET password_hash = ? WHERE user_id = ? AND password_hash = ?';
         queryDB($sql, [$newHash, $account['user_id'], $hash]);
     }
 
-    // Start a fresh login session. session.php reloads the role on each request.
+    // Start a new session after login.
     session_regenerate_id(true);
     $_SESSION = [];
     $_SESSION['user_id'] = $account['user_id'];
@@ -51,18 +60,28 @@ function loginAccount(): void {
 }
 
 function validContactText(string $value, int $limit): bool {
-    if (!mb_check_encoding($value, 'UTF-8') || mb_strlen($value) > $limit) {
+    if (!mb_check_encoding($value, 'UTF-8')) {
         return false;
     }
-    return preg_match('/\S/u', $value) && !preg_match('/[[:cntrl:]]/', $value);
+    if (mb_strlen($value) > $limit) {
+        return false;
+    }
+    $hasText = preg_match('/\S/u', $value);
+    $hasControlCharacters = preg_match('/[[:cntrl:]]/', $value);
+    return $hasText && !$hasControlCharacters;
 }
 
 function validPhone(string $phone): bool {
+    // Count digits separately. Spaces count toward the 20-character limit.
     $digits = preg_replace('/[^0-9]/', '', $phone);
     $allowedFormat = preg_match('/^[+]?[0-9 ()-]+$/D', $phone);
-    return $allowedFormat && strlen($phone) <= 20 && strlen($digits) >= 7;
+    if (!$allowedFormat || strlen($phone) > 20) {
+        return false;
+    }
+    return strlen($digits) >= 7;
 }
 
+// Only process submitted forms.
 if ($user && $page !== 'profile') {
     openDashboard($user['role_name']);
 }
@@ -71,7 +90,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 if ($page === 'login') {
-    // Successful login redirects. Use the same message for all failures.
+    // Use one error message for all failed logins.
     loginAccount();
     $notice = 'Incorrect email or password.';
     return;
@@ -89,7 +108,7 @@ if (!validPhone($phone)) {
     return;
 }
 
-// FR-04: Get the owner ID from the authenticated session, never from the form.
+// FR-04. Get the user ID from the session.
 if ($page === 'profile') {
     $sql = 'UPDATE users SET name = ?, address = ?, phone_no = ? WHERE user_id = ?';
     queryDB($sql, [$name, $address, $phone, $user['user_id']]);
@@ -97,7 +116,7 @@ if ($page === 'profile') {
     redirectTo('profile.php');
 }
 
-// FR-01: Only the registration form reaches this point.
+// FR-01. Handle registration.
 $email = strtolower(trim(field('email')));
 if (!validEmail($email)) {
     $notice = 'Enter a valid email address.';
@@ -105,14 +124,17 @@ if (!validEmail($email)) {
 }
 
 $password = field('password');
-$validLength = mb_strlen($password) >= 8 && strlen($password) <= 72;
+// Check the minimum in characters and the bcrypt limit in bytes.
+$characterCount = mb_strlen($password);
+$byteCount = strlen($password);
+$validLength = $characterCount >= 8 && $byteCount <= 72;
 $validText = mb_check_encoding($password, 'UTF-8') && !str_contains($password, chr(0));
 if (!$validLength || !$validText || $password !== field('confirmPassword')) {
     $notice = 'Use matching passwords with at least 8 characters and at most 72 bytes.';
     return;
 }
 
-// Use the RESIDENT even if someone submits a different role in the form.
+// New accounts always get the resident role.
 $hash = password_hash($password, PASSWORD_BCRYPT);
 $sql = "INSERT INTO users (name, email, password_hash, address, phone_no, role_id)
         SELECT ?, ?, ?, ?, ?, role_id FROM roles WHERE role_name = 'RESIDENT'";
@@ -122,6 +144,7 @@ try {
         throw new RuntimeException('Missing resident role');
     }
 } catch (PDOException $error) {
+    // MySQL error 1062 means this email is taken.
     if (($error->errorInfo[1] ?? null) !== 1062) {
         throw $error;
     }

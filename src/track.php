@@ -2,7 +2,7 @@
 define('MK_APP', true);
 $page = 'track';
 require __DIR__.'/session.php';
-// FR-10: session.php has already checked the role and the form token.
+// FR-10. The session code already checked the role and token.
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require __DIR__.'/reports/cancel_report.php';
     exit;
