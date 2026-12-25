@@ -33,3 +33,36 @@
     .monitor h2 {break-after:avoid}
     @page {size:A4 landscape;margin:12mm}
 }
+
+/* Keep chart labels inside the cards and scroll long timelines locally. */
+@media screen {
+    .an-chart-scroll {overflow-x:auto}
+    .an-columns td {min-width:52px}
+    .an .an-columns {table-layout:auto}
+    .an .an-columns .an-muted {white-space:nowrap}
+}
+@media screen and (max-width:768px) {
+    .admin-container .an .an-two .an-card {height:auto; min-height:260px}
+    .an .an-card > div.an-right {float:none; display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px}
+    .admin-container .an .an-btn {margin:0}
+    .an .an-card > .an-tools {gap:10px}
+    .an .an-card .an-summary td {width:50%; overflow-wrap:anywhere}
+    .an .an-card .an-summary strong {font-size:18px}
+}
+@media screen and (max-width:420px) {
+    .admin-container .an .an-card {padding:16px}
+    .an .an-card > div.an-right .an-btn {width:100%}
+    .an .an-card .an-badge {float:none; display:inline-block; margin-bottom:10px}
+}
+/* Compact the printed report while keeping short monitoring tables together. */
+.download .an {margin:0}
+.download .an .an-card {padding:12px; margin-bottom:10px}
+.download .an .an-two .an-card {height:244px}
+.download .an .an-summary {padding:6px}
+.download .an .monitor {margin:8px 0}
+.download .an .monitor h2 {margin:8px 0 4px}
+.download .an .monitor p {margin:5px 0}
+.download .an .monitor td,.download .an .monitor th {padding:3px}
+.download .an .short-monitor {page-break-inside:avoid}
+.download .an .monitor-details th:first-child {width:6%}
+.download .an .monitor-details th:nth-child(2) {width:14%}

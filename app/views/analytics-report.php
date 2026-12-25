@@ -3,15 +3,7 @@ if (!defined('MK_APP') || $page !== 'analytics') { http_response_code(404); exit
 requireUser('ADMIN');
 // The screen and PDF share this file. "an-screen" is web only, "an-pdf" is PDF/print only.
 
-// Turns seconds into short text (4.1 d) or long text (4.1 days).
-$duration = function ($seconds, $long = false) {
-    if ($seconds === null) return 'N/A';
-    if ($seconds >= 86400) { $value = round($seconds / 86400, 1); $unit = $long ? 'days' : 'd'; }
-    elseif ($seconds >= 3600) { $value = round($seconds / 3600, 1); $unit = $long ? 'hours' : 'h'; }
-    else { $value = round($seconds / 60); $unit = $long ? 'minutes' : 'm'; }
-    if ($long && $value == 1) $unit = rtrim($unit, 's');
-    return $value.' '.$unit;
-};
+$duration = 'analyticsDuration';
 
 // Bar charts: always list the five categories, even with zero reports.
 $colors = ['Flood'=>'#1d5cf0', 'Drainage'=>'#0e93b0', 'Road damage'=>'#e07b08', 'Fallen tree'=>'#1faf4b', 'Others'=>'#64748b'];
@@ -125,7 +117,7 @@ if ($month !== '') $months[$month] = $period;
     <div class="an-card">
         <span class="an-badge">Avg. <?= $duration($average, true) ?></span>
         <h3>Average resolution time</h3>
-        <table class="an-columns">
+        <div class="an-chart-scroll"><table class="an-columns">
             <tr>
             <?php foreach ($weekly as $seconds): ?>
                 <td><strong><?= $seconds === null ? '-' : $duration($seconds) ?></strong>
@@ -137,7 +129,7 @@ if ($month !== '') $months[$month] = $period;
                 <td class="an-muted"><?= $label ?></td>
             <?php endforeach; ?>
             </tr>
-        </table>
+        </table></div>
     </div>
 </td>
 </tr></table>
@@ -192,7 +184,7 @@ ob_start(); ?>
 <tbody>
 <?php foreach ($data['reports'] as $item): ?>
 <tr><td>R-<?= (int)$item['report_id'] ?></td>
-<td><?= escape($item['created_at']) ?></td>
+<td><?= str_replace(' ', '<br>', escape($item['created_at'])) ?></td>
 <td><?= escape($item['category_name']) ?></td>
 <td><?= escape($item['location']) ?></td>
 <td><?= escape($item['severity']) ?></td>
@@ -212,6 +204,7 @@ ob_start(); ?>
 <div class="an-pdf monitor">
     <p>myKomuniti · <?= escape($period) ?> · Generated <?= escape($generated) ?></p>
     <?php foreach ($data['groups'] as $group => $counts): ?>
+    <div class="<?= count($counts) <= 7 ? 'short-monitor' : '' ?>">
     <h2>Reports by <?= strtolower($group) ?></h2>
     <table>
         <thead><tr><th><?= $group ?></th><th>Reports</th><th>Share</th></tr></thead>
@@ -220,10 +213,12 @@ ob_start(); ?>
         <tr><td><?= escape((string)$label) ?></td><td><?= $count ?></td><td><?= round(100 * $count / $data['total'], 1) ?>%</td></tr>
         <?php endforeach; ?>
         </tbody>
-    </table>
+    </table></div>
     <?php endforeach; ?>
-    <h2>Report monitoring</h2>
-    <?= $detailsTable ?>
+    <div class="<?= $data['total'] <= 5 ? 'short-monitor' : '' ?>">
+        <h2>Report monitoring</h2>
+        <?= $detailsTable ?>
+    </div>
     <p>Processing ends at first Under Review. Resolution ends at Resolved. N/A times are excluded from averages.</p>
 </div>
 <?php endif; ?>
