@@ -5,6 +5,7 @@ if (!defined('MK_APP')) {
 }
 
 function db(): PDO {
+    // Use one connection for the whole transaction.
     static $connection = null;
     if ($connection !== null) {
         return $connection;
@@ -39,7 +40,7 @@ function db(): PDO {
     return $connection;
 }
 
-// Each ? in the SQL gets one value from the array, in the same order.
+// Match each ? with the next value.
 function queryDB(string $sql, array $params = []): PDOStatement {
     $statement = db()->prepare($sql);
     $statement->execute($params);

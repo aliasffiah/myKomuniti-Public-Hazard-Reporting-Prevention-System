@@ -1,3 +1,4 @@
+// Keep the saved details for editing or cancelling.
 const profile = {
     fullName: document.getElementById('displayName').textContent,
     address: document.getElementById('displayAddress').textContent,
@@ -21,7 +22,7 @@ function showProfile() {
     document.getElementById("updateInfo").focus();
 }
 
-// Open the edit form with the current information
+// Fill the form with the saved details.
 document.getElementById("updateInfo").addEventListener("click", function () {
     fullName.value = profile.fullName || "";
     address.value = profile.address || "";
@@ -33,10 +34,10 @@ document.getElementById("updateInfo").addEventListener("click", function () {
     fullName.focus();
 });
 
-// Cancel editing without saving
+// Cancel without saving.
 document.getElementById("cancelEdit").addEventListener("click", showProfile);
 
-// Ask for confirmation before saving
+// Confirm before saving.
 form.addEventListener("submit", function (event) {
     event.preventDefault();
     if (!fullName.value.trim() || !address.value.trim() || !phone.value.trim()) {
@@ -47,17 +48,18 @@ form.addEventListener("submit", function (event) {
     confirmChanges.showModal();
 });
 
-// Close the pop-up and continue editing
+// Go back to editing.
 document.getElementById("cancelConfirm").addEventListener("click", function () {
     confirmChanges.close();
 });
 
-// Save only after the user confirms
+// Save the confirmed changes.
 document.getElementById("yesSave").addEventListener("click", function () {
-    // Submit directly after confirmation so we do not open the dialog again.
+    // Submit without asking twice.
     form.submit();
 });
 
+// This browser saves the photo. MySQL saves contact details.
 const photoKey = 'myKomunitiPhoto:' + document.getElementById('memberId').textContent.trim();
 const photoInput = document.getElementById('photoInput');
 const photo = document.getElementById('profilePhoto');
@@ -71,17 +73,17 @@ function showPhoto() {
         message.textContent = 'Photo storage is unavailable in this browser.';
         return;
     }
-    if (savedPhoto && /^data:image\/(jpeg|png);base64,/i.test(savedPhoto)) {
+    // Show a placeholder if the photo is missing or invalid.
+    const imagePrefix = /^data:image\/(jpeg|png);base64,/i;
+    const hasPhoto = imagePrefix.test(savedPhoto || "");
+    if (hasPhoto) {
         photo.src = savedPhoto;
-        photo.hidden = false;
-        placeholder.hidden = true;
-        removePhoto.hidden = false;
     } else {
         photo.removeAttribute('src');
-        photo.hidden = true;
-        placeholder.hidden = false;
-        removePhoto.hidden = true;
     }
+    photo.hidden = !hasPhoto;
+    placeholder.hidden = hasPhoto;
+    removePhoto.hidden = !hasPhoto;
 }
 document.getElementById('changePhoto').addEventListener('click', function () {
     photoInput.click();
@@ -98,7 +100,7 @@ photoInput.addEventListener('change', function () {
         message.textContent = 'The image must be 2 MB or smaller.';
         return;
     }
-    // FileReader converts the selected file into a data URL for this browser.
+    // Read the photo as a data URL.
     const reader = new FileReader();
     reader.onload = function () {
         checkPhoto(reader.result);

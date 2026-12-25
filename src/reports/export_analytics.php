@@ -12,15 +12,17 @@ if (!is_file($loader)) {
 $level = ob_get_level();
 try {
     require $loader;
+    // Save the HTML for the PDF before sending it.
     ob_start();
     require $view;
     $reportHtml = ob_get_clean();
+    // Block remote files and scripts in the PDF.
     $options = new Dompdf\Options();
     $options->set('isRemoteEnabled', false);
     $options->set('isPhpEnabled', false);
     $options->set('isJavascriptEnabled', false);
     $pdf = new Dompdf\Dompdf($options);
-    $css = file_get_contents(dirname(__DIR__).'/analytics.css');
+    $css = file_get_contents(dirname(__DIR__).'/css/analytics.css');
     $pdf->loadHtml('<!doctype html><html><head><meta charset="utf-8"><style>'.$css.
         '</style></head><body class="download">'.$reportHtml.'</body></html>', 'UTF-8');
     $pdf->setPaper('A4', 'landscape');
@@ -32,6 +34,7 @@ try {
     echo $bytes;
     exit;
 } catch (Throwable $error) {
+    // Clear unfinished HTML before showing the error.
     while (ob_get_level() > $level) ob_end_clean();
     error_log('M04 export failed at '.$error->getFile().':'.$error->getLine());
     $pdfError = 'PDF generation failed. Try a smaller period or use Print / Save as PDF.';

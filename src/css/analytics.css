@@ -34,7 +34,7 @@
     @page {size:A4 landscape;margin:12mm}
 }
 
-/* Keep chart labels inside the cards and scroll long timelines locally. */
+/* Let long charts scroll inside the card. */
 @media screen {
     .an-chart-scroll {overflow-x:auto}
     .an-columns td {min-width:52px}
@@ -54,7 +54,7 @@
     .an .an-card > div.an-right .an-btn {width:100%}
     .an .an-card .an-badge {float:none; display:inline-block; margin-bottom:10px}
 }
-/* Compact the printed report while keeping short monitoring tables together. */
+/* Keep short tables together in print. */
 .download .an {margin:0}
 .download .an .an-card {padding:12px; margin-bottom:10px}
 .download .an .an-two .an-card {height:244px}

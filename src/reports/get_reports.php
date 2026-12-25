@@ -1,12 +1,12 @@
 <?php
-// FR-08: this file is included by the two resident report pages.
+// FR-08. Both resident report pages use these cards.
 if (!defined('MK_APP') || !in_array($page, ['track', 'solvedreports'], true)) {
     http_response_code(404);
     exit;
 }
 requireUser('RESIDENT');
 
-// The session identifies the owner. A user ID in the URL cannot change it.
+// Get the resident ID from the session.
 $residentId = $user['user_id'];
 $showSolved = ($page === 'solvedreports');
 
@@ -29,7 +29,7 @@ $sql .= $statusFilter;
 $sql .= " ORDER BY r.created_at DESC, r.report_id DESC";
 $reports = queryDB($sql, [$residentId])->fetchAll();
 
-// FR-09: read the status changes for this resident and this page only.
+// FR-09. Load history only for this resident's listed reports.
 $historyByReport = [];
 if (!empty($reports)) {
     $historySql = "SELECT h.report_id, h.changed_at, past.status_name

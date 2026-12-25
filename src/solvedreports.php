@@ -1,7 +1,7 @@
 <?php
 define('MK_APP', true);
 $page = 'solvedreports';
-// Check the resident session before asking MySQL for reports.
+// Check resident access before loading reports.
 require __DIR__.'/session.php';
 require __DIR__.'/reports/get_reports.php';
 $title = 'myKomuniti - Solved Reports';

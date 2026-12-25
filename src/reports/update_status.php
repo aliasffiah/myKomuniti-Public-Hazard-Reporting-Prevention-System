@@ -5,7 +5,7 @@ if (!defined('MK_APP') || $page !== 'managereport') {
 }
 requireUser('ADMIN');
 
-// BR-02. The browser cannot choose a target status.
+// BR-02. The server decides the next status.
 function nextStatus($current) {
     $steps = [
         'Submitted (Pending)' => 'Under Review',
@@ -14,20 +14,26 @@ function nextStatus($current) {
         'In Action' => 'Resolved',
         'Resolved' => 'Closed'
     ];
-    return $steps[$current] ?? null;
+    // Cancelled and Closed are final.
+    if (isset($steps[$current])) {
+        return $steps[$current];
+    }
+    return null;
 }
 
 function updateStatus($id, $adminId, $expected) {
     $db = db();
+    // Save the status and history together.
     $db->beginTransaction();
     try {
-        // Lock the report while checking for another admin's edit or cancellation.
+        // Lock the report to prevent simultaneous changes.
         $row = queryDB('SELECT status_id FROM hazard_reports WHERE report_id=? FOR UPDATE',
             [$id])->fetch();
         if (!$row || (int)$row['status_id'] !== $expected) {
             $db->rollBack();
             return 'Report changed or missing. Review the latest status.';
         }
+        // Use the previous ID to find the next status.
         $current = queryDB('SELECT status_name FROM report_statuses WHERE status_id=?',
             [$expected])->fetchColumn();
         $next = nextStatus($current);
@@ -37,15 +43,20 @@ function updateStatus($id, $adminId, $expected) {
         }
         $newId = queryDB('SELECT status_id FROM report_statuses WHERE status_name=?',
             [$next])->fetchColumn();
-        if (!$newId) throw new RuntimeException('Missing status');
+        if (!$newId) {
+            throw new RuntimeException('Missing status');
+        }
 
-        // Preserve the resolution time when the report moves to Closed.
+        // Keep the original resolution time when closing.
         $sql = 'UPDATE hazard_reports SET status_id=?';
         if ($next === 'Resolved') {
             $sql .= ', resolved_at=COALESCE(resolved_at, CURRENT_TIMESTAMP)';
         }
         $change = queryDB($sql.' WHERE report_id=? AND status_id=?', [$newId,$id,$expected]);
-        if ($change->rowCount() !== 1) throw new RuntimeException('Update failed');
+        if ($change->rowCount() !== 1) {
+            throw new RuntimeException('Update failed');
+        }
+        // Log the new status and the admin's action.
         queryDB('INSERT INTO report_status_history (report_id,status_id,changed_by_user_id)
             VALUES (?,?,?)', [$id,$newId,$adminId]);
         queryDB('INSERT INTO report_actions (report_id,admin_id,action_note)
@@ -53,7 +64,10 @@ function updateStatus($id, $adminId, $expected) {
         $db->commit();
         return 'Status updated to '.$next.'.';
     } catch (Throwable $error) {
-        if ($db->inTransaction()) $db->rollBack();
+        // Undo partial changes if saving fails.
+        if ($db->inTransaction()) {
+            $db->rollBack();
+        }
         throw $error;
     }
 }

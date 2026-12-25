@@ -1,20 +1,38 @@
-# myKomuniti | M01 baseline
+# myKomuniti
 
-Start with a fresh folder. Overlaying the files on an older checkout leaves the old HTML and demo login pages accessible. Keep the existing Git history and compare any newer team changes before replacing files. See docs/REVIEW.md for the exact file list.
+Residents of Taman Bertam Jaya can report neighbourhood hazards and follow the response. Administrators review reports and monitor resolution times.
 
-## Run locally
-1. Use PHP 8 with pdo_mysql and mbstring. Start MySQL or MariaDB in XAMPP.
-2. On a new instance import database/schema.sql once and then database/seed.sql. Both scripts select mykomuniti. Skip the schema import for an existing matching database. No migration is needed. Back up any existing data before changing its schema.
-3. Open PowerShell in this folder. The connection reads MK_USER, MK_PASSWORD and MK_PORT from the environment. Local settings for this copy are root, blank password and 3307 on 127.0.0.1. Use a dedicated database user with SELECT on roles and SELECT, INSERT and UPDATE on users for M01. Keep passwords out of Git.
-4. Run the command below and visit http://127.0.0.1:8080/ . Stop with Ctrl+C.
+| Module | Features |
+| --- | --- |
+| M01 Accounts | Registration, login, profile updates, logout and role checks |
+| M02 Hazard reporting | Submit reports with optional photos, track progress and cancel eligible reports |
+| M03 Hazard management | Review possible duplicates, record actions and advance report status |
+| M04 Analytics | Filter by month, compare categories and resolution times, export a PDF |
 
-    C:\xampp\php\php.exe -S 127.0.0.1:8080 -t src
+The public Home page shows up to five newest Verified or In Action reports. It uses the category and neighbourhood in place of private report text and exact locations. Reload the page to see changes.
 
-Alternatively, on a local XAMPP installation with Apache mod_rewrite and .htaccess enabled, extract as C:/xampp/htdocs/myKomuniti and open http://localhost:8012/myKomuniti/src/ . Keep the top-level .htaccess. Prefer serving only src, especially on a shared system. Never expose the development server to the Internet.
+## Set up a local copy with XAMPP
 
-## Test both roles
-Register a resident. For local QA only, register another fictional account and set its users.role_id in phpMyAdmin to the ID of ADMIN from roles. Sign out and sign back in. No default admin credentials are supplied. See tests/M01.md.
+1. Clone the repository under C:\xampp\htdocs. Open the repository root in VS Code. Keep the root .htaccess file and enable Apache rewrite rules and overrides. Only src should be publicly served on a shared host.
+2. Use PHP 8.1 or later with PDO MySQL, mbstring, fileinfo, DOM and GD. Install Composer and run the following from the project root to install the locked PDF dependencies.
 
-The public homepage, registration and login are open. Profile and logout require a session. M02â€“M04 pages are existing UI demonstrations. Use fictional data only. No report database workflows are included.
+   ```powershell
+   composer install --working-dir=app/analytics --no-dev
+   ```
 
-Configuration is in src/config/database.php. This installation uses Apache port 8012. The download uses the original schema.sql and seed.sql names. Existing installations with matching tables do not need a new import.
+3. Start Apache and MySQL. For a **new** database, import [schema.sql](database/schema.sql) in phpMyAdmin first, then [seed.sql](database/seed.sql). Both select the mykomuniti database. Skip this step if your matching database is already populated.
+4. Check [database.php](src/config/database.php) against your MySQL port. The local defaults are port 3307, root and an empty password. For other settings configure MK_PORT, MK_USER and MK_PASSWORD in the server environment and restart Apache. Use a dedicated database account for shared installations. Keep credentials out of Git.
+5. Allow PHP to write uploaded photos outside the web root. With the standard XAMPP document root the default folder is C:\xampp\mykomuniti-private\photos. Set MK_PHOTO_DIR to override it.
+6. Open [Home on port 8012](http://localhost:8012/myKomuniti-Public-Hazard-Reporting-Prevention-System/src/home.php). Adjust the folder and Apache port for your installation. Omit the port for Apache on port 80.
+
+## Test accounts
+
+Register a fictional resident and a second local test account. In phpMyAdmin look up ADMIN in roles and set only the second test account's users.role_id to that ID. Sign out and back in. Public registration always creates residents.
+
+## Project files
+
+- [src](src/) contains PHP pages, [styles](src/css/), [scripts](src/js/) and [images](src/images/).
+- [Report handlers](src/reports/) contain report operations and analytics calculations.
+- [Shared views](app/views/) contain the navigation, footer and analytics template.
+- [PDF dependencies](app/analytics/) are managed by Composer. The vendor folder is excluded from Git.
+- [Testing checklist](tests/README.md) covers both roles and public alerts.

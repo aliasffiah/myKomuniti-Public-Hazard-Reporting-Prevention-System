@@ -1,5 +1,5 @@
 <?php
-// FR-10: only the resident tracking page may run this handler.
+// FR-10. Only residents can cancel from Track Reports.
 if (!defined('MK_APP') || $page !== 'track' || $_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(404);
     exit;
@@ -21,8 +21,9 @@ try {
         throw new RuntimeException('Missing Cancelled status');
     }
 
-    // Save the status and history together. If either fails, undo both.
+    // Save the cancellation and history together.
     $db->beginTransaction();
+    // Check the owner and pending status during the update.
     $sql = "UPDATE hazard_reports
             SET status_id = ?
             WHERE report_id = ? AND user_id = ?
@@ -30,13 +31,14 @@ try {
                              WHERE status_name = 'Submitted (Pending)')";
     $update = queryDB($sql, [$cancelledId, $reportId, $residentId]);
 
+    // Record the cancellation only if one report changed.
     if ($update->rowCount() !== 1) {
         $db->rollBack();
         $_SESSION['notice'] = 'Report unchanged. Only your own pending reports can be cancelled.';
         redirectTo('track.php');
     }
 
-    // Keep the report and its photos. Record who cancelled it.
+    // Log who cancelled it. Keep the report and photos.
     $sql = 'INSERT INTO report_status_history (report_id, status_id, changed_by_user_id)
             VALUES (?, ?, ?)';
     queryDB($sql, [$reportId, $cancelledId, $residentId]);

@@ -5,7 +5,9 @@ if (!defined('MK_APP') || !in_array($page, ['managereport','admindashboard'], tr
 }
 requireUser('ADMIN');
 
-// FR-15. Only earlier active reports can be matches for a newer report.
+// FR-15. Check for older active reports.
+// Match category and location. Ignore case and outer spaces.
+// Flag only the newer report.
 function duplicateCondition() {
     return "s.status_name NOT IN ('Resolved','Closed','Cancelled')
         AND earlier.report_id < r.report_id
