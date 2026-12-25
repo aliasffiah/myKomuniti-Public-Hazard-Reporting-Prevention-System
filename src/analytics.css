@@ -1,0 +1,35 @@
+.controls, .controls .monthly-actions {display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.controls .monthly-actions {margin:0}
+.monitor {margin:24px 0;color:#202c40}
+.monitor p {margin:12px 0 20px;line-height:1.5}
+.monitor .analytics-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+.monitor strong {font-size:22px;color:#2154be}
+.monitor table {width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}
+.monitor th,.monitor td {padding:9px 6px;text-align:left;overflow-wrap:anywhere;word-wrap:break-word;border-bottom:1px solid #e3eaf3}
+.monitor th {background:#eef4ff;color:#244477}
+.monitor .bar {background:#2864ee;height:6px;border-radius:6px;margin-top:5px}
+.monitor-scroll {overflow:auto;margin-top:14px}
+.monitor .monitor-details {min-width:890px}
+.download {font-family:"DejaVu Sans",sans-serif;font-size:10pt}
+.download .monitor table {font-size:9pt;min-width:0}
+.download .monitor h2 {font-size:12pt;page-break-after:avoid}
+.download .monitor-scroll {overflow:visible}
+.download .monitor tr {page-break-inside:avoid}
+.download .monitor td,.download .monitor th {padding:4px}
+.download .monitor strong {font-size:12pt}
+@media screen and (max-width:768px) {
+    .monitor .analytics-grid {grid-template-columns:minmax(0,1fr)}
+    .controls .monthly-actions {justify-content:flex-start}
+    .controls input {max-width:100%}
+}
+@media print {
+    .header,footer,.controls,[role="alert"] {display:none!important}
+    .admin-container {margin:0;width:100%}
+    .monitor .analytics-grid {display:block}
+    .monitor .admin-card {padding:4px;box-shadow:none;border:0}
+    .monitor .monitor-details {min-width:0;font-size:8pt}
+    .monitor-scroll {overflow:visible}
+    .monitor tr {break-inside:avoid}
+    .monitor h2 {break-after:avoid}
+    @page {size:A4 landscape;margin:12mm}
+}
