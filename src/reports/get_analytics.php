@@ -68,3 +68,23 @@ function buildAnalytics(array $rows): array {
     }
     return ['groups'=>$groups, 'averages'=>$averages, 'reports'=>$details, 'total'=>count($rows)];
 }
+
+// Use seconds for short intervals, including a genuine zero.
+function analyticsDuration($seconds, $long = false) {
+    if ($seconds === null) return 'N/A';
+    if ($seconds >= 3600) {
+        $days = $seconds >= 86400;
+        $value = round($seconds / ($days ? 86400 : 3600), 1);
+        $unit = $days ? 'day' : 'hour';
+        if (!$long) return $value.($days ? ' d' : ' h');
+        return $value.' '.$unit.($value == 1 ? '' : 's');
+    }
+    $total = (int) round($seconds);
+    if ($total === 0 && $seconds > 0) return $long ? '<1 second' : '<1 s';
+    if ($total === 3600) return $long ? '1 hour' : '1 h';
+    $minutes = intdiv($total, 60);
+    $rest = $total % 60;
+    if (!$minutes) return $rest.($long ? ($rest === 1 ? ' second' : ' seconds') : ' s');
+    if (!$rest) return $minutes.($long ? ($minutes === 1 ? ' minute' : ' minutes') : ' m');
+    return $long ? "$minutes min $rest sec" : $minutes.'m '.$rest.'s';
+}

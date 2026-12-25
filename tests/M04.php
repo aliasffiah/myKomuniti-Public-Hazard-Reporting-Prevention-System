@@ -28,6 +28,8 @@ checkResult($data['averages']['Processing']['time']==='0h 15m 00s', 'First revie
 checkResult($data['averages']['Resolution']===['time'=>'3h 00m 00s','count'=>1], 'Cross-month resolution and pending exclusion');
 checkResult(count(analyticsRows($db,''))===3 && !analyticsRows($db,'2025-01'), 'All and empty month');
 checkResult(elapsedSeconds('2026-01-02','2026-01-01')===null && elapsedSeconds('2026-01-02','2026-01-02')===0, 'Invalid and zero durations');
+checkResult(analyticsDuration(20,true)==='20 seconds' && analyticsDuration(90,true)==='1 min 30 sec', 'Short durations');
+checkResult(analyticsDuration(null)==='N/A' && analyticsDuration(0,true)==='0 seconds' && analyticsDuration(7200,true)==='2 hours', 'Missing, zero and long durations');
 $view=dirname(__DIR__).'/app/views/analytics-report.php';
 $period='May 2026';
 $generated='Sample data';
