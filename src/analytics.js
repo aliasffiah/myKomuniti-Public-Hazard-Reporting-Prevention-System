@@ -1,5 +1,15 @@
-// The browser print dialog also supports Save as PDF.
-const printAnalyticsButton = document.getElementById('printAnalytics');
-if (printAnalyticsButton) {
-    printAnalyticsButton.addEventListener('click', () => window.print());
+// Dropdown: show only the bar chart that was picked.
+const breakdownType = document.getElementById('breakdownType');
+if (breakdownType) {
+    breakdownType.addEventListener('change', () => {
+        document.querySelectorAll('[data-group]').forEach(chart => {
+            chart.hidden = chart.dataset.group !== breakdownType.value;
+        });
+    });
+}
+
+// View Details: open the report monitoring popup.
+const viewDetails = document.getElementById('viewDetails');
+if (viewDetails) {
+    viewDetails.addEventListener('click', () => document.getElementById('detailsDialog').showModal());
 }

@@ -5,7 +5,8 @@ require __DIR__.'/session.php';
 require __DIR__.'/reports/get_analytics.php';
 
 // An empty month includes all submissions. Reject malformed dates.
-$month = $_GET['month'] ?? '';
+// Start on the current month. "All months" sends an empty value.
+$month = $_GET['month'] ?? (new DateTimeImmutable('now', new DateTimeZone('Asia/Kuala_Lumpur')))->format('Y-m');
 if (!is_string($month) || ($month !== '' && !preg_match('/^[1-9][0-9]{3}-(0[1-9]|1[0-2])$/D', $month))) {
     http_response_code(400);
     exit('Invalid month. <a href="analytics.php">Clear filter</a>');
@@ -22,26 +23,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $data['total']) {
 }
 $title = 'myKomuniti - Analytics';
 $styles = ['admin.css','analytics.css'];
-$scripts = ['session-ui.js','analytics.js'];
+$scripts = ['session-ui.js','analytics.js?v=2']; // ?v=2 stops the browser using the old script
 require dirname(__DIR__).'/app/views/header.php';
 ?>
 <main class="admin-container">
     <h1>Analytics</h1>
-    <section class="admin-card monthly-card controls">
-        <form method="get" class="monthly-actions">
-            <label for="month">Submission month</label>
-            <input type="month" id="month" name="month" value="<?= escape($month) ?>">
-            <button class="monthly-generate">Apply</button>
-            <a href="analytics.php">All months</a>
-        </form>
-        <?php if ($data['total']): ?>
-        <form method="post" action="analytics.php?month=<?= escape($month) ?>" class="monthly-actions">
-            <?= tokenInput() ?>
-            <button>Download PDF</button>
-            <button type="button" id="printAnalytics">Print / Save as PDF</button>
-        </form>
-        <?php endif; ?>
-    </section>
+    <p style="text-align:center;color:#64748b;margin-top:-15px">Hazard trends and resolution performance for the community.</p>
     <?php if ($pdfError): ?><p role="alert"><?= escape($pdfError) ?></p><?php endif; ?>
     <?php require $view; ?>
 </main>
