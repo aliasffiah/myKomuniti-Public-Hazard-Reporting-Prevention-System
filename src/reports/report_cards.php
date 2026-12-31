@@ -53,6 +53,9 @@ if (!defined('MK_APP') || !isset($reports)) {
                 <p class="track-location">Description: <?= nl2br(escape($details)) ?></p>
                 <p class="track-extra">Photos: <?= (int) $report['photo_count'] ?></p>
                 <span class="track-status <?= $badge ?>"><?= escape($status) ?></span>
+                <?php if ($status === 'Cancelled' && !empty($report['cancel_note'])): ?>
+                    <p class="track-location"><?= escape($report['cancel_note']) ?></p>
+                <?php endif; ?>
 
                 <details class="track-history">
                     <summary>Status history</summary>

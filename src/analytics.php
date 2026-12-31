@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $data['total']) {
 }
 $title = 'myKomuniti - Analytics';
 $styles = ['admin.css','analytics.css'];
-$scripts = ['session-ui.js','analytics.js?v=2']; // ?v=2 stops the browser using the old script
+$scripts = ['session-ui.js','analytics.js?v=3']; // ?v=3 stops the browser using the old script
 require dirname(__DIR__).'/app/views/header.php';
 ?>
 <main class="admin-container">

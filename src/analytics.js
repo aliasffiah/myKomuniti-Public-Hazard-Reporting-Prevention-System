@@ -13,3 +13,9 @@ const viewDetails = document.getElementById('viewDetails');
 if (viewDetails) {
     viewDetails.addEventListener('click', () => document.getElementById('detailsDialog').showModal());
 }
+
+// Selecting a month reloads the page with that month's data.
+const reportMonth = document.getElementById('reportMonth');
+if (reportMonth) {
+    reportMonth.addEventListener('change', () => reportMonth.form.submit());
+}

@@ -13,6 +13,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (field('action') === 'update_status') {
             $expected = filter_var(field('expected_status_id'), FILTER_VALIDATE_INT);
             $message = updateStatus($id, $user['user_id'], $expected);
+        } elseif (field('action') === 'cancel_report') {
+            $message = cancelUnderReview($id, $user['user_id'], field('cancel_reason'));
         } elseif (field('action') === 'add_action') {
             $message = addAction($id, $user['user_id'], field('action_note'));
         } else {
@@ -30,15 +32,17 @@ if (isset($_GET['photo_id'])) require __DIR__.'/reports/view_photo.php';
 
 $search = trim(filter_input(INPUT_GET, 'q') ?: '');
 $status = filter_input(INPUT_GET, 'status_id', FILTER_VALIDATE_INT) ?: 0;
+$sort = filter_input(INPUT_GET, 'sort') ?: '';
+if (!in_array($sort, ['high', 'low'], true)) $sort = '';
 $statuses = queryDB('SELECT * FROM report_statuses ORDER BY status_id')->fetchAll();
-$rows = adminReports($search, $status);
+$rows = adminReports($search, $status, 0, $sort);
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 $report = null;
 if ($id) require __DIR__.'/reports/get_report_details.php';
 
 $title = 'myKomuniti - Manage Report';
 $styles = ['admin.css','report-tools.css'];
-$scripts = ['session-ui.js','admin-reports.js'];
+$scripts = ['session-ui.js','admin-reports.js?v=2'];
 require dirname(__DIR__).'/app/views/header.php';
 ?>
 <main class="admin-container">
@@ -54,6 +58,11 @@ require dirname(__DIR__).'/app/views/header.php';
             <?= escape($option['status_name']) ?>
         </option>
         <?php endforeach; ?>
+    </select>
+    <select id="severitySort" name="sort" aria-label="Sort by severity">
+        <option value="">Newest first</option>
+        <option value="high" <?= $sort === 'high' ? 'selected' : '' ?>>Severity: High to Low</option>
+        <option value="low" <?= $sort === 'low' ? 'selected' : '' ?>>Severity: Low to High</option>
     </select>
     <button type="button" id="resetFilters">Reset</button>
 </form>
@@ -75,6 +84,7 @@ require dirname(__DIR__).'/app/views/header.php';
     <td><form method="get">
         <input type="hidden" name="q" value="<?= escape($search) ?>">
         <input type="hidden" name="status_id" value="<?= (int)$status ?>">
+        <input type="hidden" name="sort" value="<?= escape($sort) ?>">
         <button name="id" value="<?= (int)$row['report_id'] ?>">View</button>
     </form></td>
 </tr>

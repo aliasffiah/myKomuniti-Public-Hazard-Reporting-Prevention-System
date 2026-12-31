@@ -18,3 +18,14 @@ if (update) {
         if (!confirm(update.querySelector('button').textContent + '?')) event.preventDefault();
     };
 }
+
+// Sort as soon as an option is picked.
+document.getElementById('severitySort').onchange = event => event.target.form.requestSubmit();
+
+// Ask before cancelling a report.
+const cancel = document.getElementById('adminCancelForm');
+if (cancel) {
+    cancel.onsubmit = event => {
+        if (!confirm('Cancel this report? This cannot be undone.')) event.preventDefault();
+    };
+}
