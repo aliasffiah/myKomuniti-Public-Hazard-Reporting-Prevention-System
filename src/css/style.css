@@ -36,6 +36,24 @@ body > main {
     justify-content: space-between;
 }
 
+/* Brand logo */
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+}
+
+.brand-logo {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    object-fit: contain;
+    padding: 5px;
+    background-color: white;
+    border-radius: 8px;
+}
+
 .logo h2 {
     margin: 0;
     font-size: 18px;

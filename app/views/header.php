@@ -18,8 +18,11 @@ if (!defined('MK_APP')) { http_response_code(404); exit; }
 <body<?= in_array($page,['admindashboard','managereport','analytics'],true) ? ' class="admin-page"' : '' ?> data-member="<?= (int)($user['user_id'] ?? 0) ?>" data-role="<?= escape($user['role_name'] ?? '') ?>">
 <header class="header">
     <div class="logo">
-        <h2>myKomuniti</h2>
-        <p><?= $page==='home' ? 'Taman Bertam Jaya - Hazard Reporting' : 'Community Hazard Reporting' ?></p>
+        <img class="brand-logo" src="images/mykomuniti-logo.png" alt="" width="44" height="44">
+        <div class="logo-text">
+            <h2>myKomuniti</h2>
+            <p><?= $page==='home' ? 'Taman Bertam Jaya - Hazard Reporting' : 'Community Hazard Reporting' ?></p>
+        </div>
     </div>
     <?php require __DIR__.'/navbar.php'; ?>
 </header>
