@@ -9,11 +9,11 @@ requireUser('ADMIN');
 // Match category and location. Ignore case and outer spaces.
 // Flag only the newer report.
 function duplicateCondition() {
-    return "s.status_name NOT IN ('Resolved','Closed','Cancelled')
+    return "s.status_name NOT IN ('Resolved','Cancelled')
         AND earlier.report_id < r.report_id
         AND earlier.category_id = r.category_id
         AND LOWER(TRIM(earlier.location)) = LOWER(TRIM(r.location))
-        AND previous_status.status_name NOT IN ('Resolved','Closed','Cancelled')";
+        AND previous_status.status_name NOT IN ('Resolved','Cancelled')";
 }
 function duplicateQuery() {
     return 'SELECT earlier.report_id FROM hazard_reports earlier

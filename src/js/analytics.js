@@ -18,11 +18,10 @@ if (viewDetails) {
     });
 }
 
-// Export the selected month, even before Generate.
-const exportForm = document.getElementById('exportForm');
-if (exportForm) {
-    exportForm.addEventListener('submit', function () {
-        const selected = document.querySelector('#monthForm select').value;
-        exportForm.action = 'analytics.php?month=' + encodeURIComponent(selected);
-    });
+// Reload the summary, charts and PDF link for the selected month.
+const reportMonth = document.getElementById('reportMonth');
+if (reportMonth) {
+    reportMonth.onchange = function () {
+        this.form.requestSubmit();
+    };
 }

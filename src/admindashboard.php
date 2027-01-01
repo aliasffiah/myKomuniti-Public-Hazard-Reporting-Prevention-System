@@ -12,7 +12,7 @@ $underReview = 0;
 $resolved = 0;
 $flagged = 0;
 $priority = [];
-$finished = ['Resolved', 'Closed', 'Cancelled'];
+$finished = ['Resolved', 'Cancelled'];
 
 // Show the oldest urgent reports first.
 foreach (array_reverse($rows) as $row) {
@@ -21,7 +21,7 @@ foreach (array_reverse($rows) as $row) {
         $inAction++;
     } elseif ($status === 'Under Review') {
         $underReview++;
-    } elseif ($status === 'Resolved' || $status === 'Closed') {
+    } elseif ($status === 'Resolved') {
         $resolved++;
     }
 
@@ -57,11 +57,16 @@ require dirname(__DIR__).'/app/views/header.php';
 
     <section class="metric-list" aria-label="Report statistics">
     <?php foreach ($metrics as $label => $value): ?>
-        <div class="admin-card metric"><h2><?= escape($label) ?></h2><p><?= escape($value) ?></p></div>
+        <div class="admin-card metric">
+            <h2><?= escape($label) ?></h2>
+            <p><?= escape($value) ?></p>
+            <?php if ($label === 'Resolved Rate'): ?>
+                <small>Percentage of reports that have been resolved.</small>
+            <?php endif; ?>
+        </div>
     <?php endforeach; ?>
     </section>
 
-    <small>Resolved rate includes resolved and closed reports out of all reports.</small>
     <section class="admin-card priority-card">
         <div class="priority-heading">
             <h2>Priority Reports</h2>

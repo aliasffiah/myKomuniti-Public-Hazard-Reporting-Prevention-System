@@ -13,16 +13,19 @@ $showSolved = ($page === 'solvedreports');
 $sql = "SELECT r.report_id, r.description, r.location, r.severity, r.created_at,
                c.category_name, s.status_name,
                (SELECT COUNT(*) FROM report_photos p
-                WHERE p.report_id = r.report_id) AS photo_count
+                WHERE p.report_id = r.report_id) AS photo_count,
+               (SELECT a.action_note FROM report_actions a
+                WHERE a.report_id = r.report_id AND a.action_note LIKE 'Cancellation reason: %'
+                ORDER BY a.action_id DESC LIMIT 1) AS cancel_note
         FROM hazard_reports r
         JOIN hazard_categories c ON r.category_id = c.category_id
         JOIN report_statuses s ON r.status_id = s.status_id
         WHERE r.user_id = ?";
 
 if ($showSolved) {
-    $statusFilter = " AND s.status_name IN ('Resolved', 'Closed')";
+    $statusFilter = " AND s.status_name = 'Resolved'";
 } else {
-    $statusFilter = " AND s.status_name NOT IN ('Resolved', 'Closed')";
+    $statusFilter = " AND s.status_name <> 'Resolved'";
 }
 
 $sql .= $statusFilter;

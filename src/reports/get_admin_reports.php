@@ -8,7 +8,7 @@ requireUser('ADMIN');
 require_once __DIR__.'/check_duplicate.php';
 
 // FR-11 and FR-12. Admins can view all reports.
-function adminReports($search = '', $status = 0, $id = 0) {
+function adminReports($search = '', $status = 0, $id = 0, $sort = '') {
     // Check for an earlier active match.
     $sql = 'SELECT r.*, c.category_name, s.status_name,
         EXISTS ('.duplicateQuery().') AS flagged
@@ -43,8 +43,13 @@ function adminReports($search = '', $status = 0, $id = 0) {
     if (count($conditions) > 0) {
         $sql .= ' WHERE '.implode(' AND ', $conditions);
     }
-    $sql .= ' ORDER BY r.created_at DESC, r.report_id DESC';
-    return queryDB($sql, $values)->fetchAll();
+    // Severity order comes from this fixed list, never from the URL text.
+    $orders = [
+        'high' => "CASE r.severity WHEN 'High' THEN 1 WHEN 'Medium' THEN 2 ELSE 3 END, ",
+        'low'  => "CASE r.severity WHEN 'Low' THEN 1 WHEN 'Medium' THEN 2 ELSE 3 END, "
+    ];
+    $order = ($orders[$sort] ?? '').'r.created_at DESC, r.report_id DESC';
+    return queryDB($sql.' ORDER BY '.$order, $values)->fetchAll();
 }
 function reportTitle($row) {
     return trim(explode("\n", $row['description'], 2)[0]);

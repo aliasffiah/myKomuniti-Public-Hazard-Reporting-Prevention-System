@@ -27,3 +27,17 @@ if (update) {
         }
     };
 }
+
+// Keep the current search and status while sorting.
+document.getElementById('severitySort').onchange = function () {
+    this.form.requestSubmit();
+};
+
+const cancelForm = document.getElementById('adminCancelForm');
+if (cancelForm) {
+    cancelForm.onsubmit = function (event) {
+        if (!confirm('Cancel this report? This cannot be undone.')) {
+            event.preventDefault();
+        }
+    };
+}
