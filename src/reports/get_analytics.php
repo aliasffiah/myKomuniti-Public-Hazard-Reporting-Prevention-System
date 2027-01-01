@@ -72,7 +72,10 @@ function buildAnalytics(array $rows): array {
             $groups[$group][$label]++;
         }
         $row['Processing'] = elapsedSeconds($row['created_at'], $row['reviewed_at']);
-        $row['Resolution'] = elapsedSeconds($row['created_at'], $row['resolved_at']);
+        $row['Resolution'] = null;
+        if ($row['status_name'] === 'Resolved') {
+            $row['Resolution'] = elapsedSeconds($row['created_at'], $row['resolved_at']);
+        }
         if ($row['Processing'] !== null) {
             $times['Processing'][] = $row['Processing'];
         }

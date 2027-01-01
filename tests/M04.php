@@ -16,7 +16,7 @@ CREATE TABLE report_status_history(report_id,status_id,changed_at);
 CREATE TABLE report_statuses(status_id,status_name);
 CREATE TABLE hazard_categories(category_id,category_name);
 INSERT INTO hazard_categories VALUES (1,'Flood'),(2,'Road damage');
-INSERT INTO report_statuses VALUES (1,'Submitted (Pending)'),(2,'Under Review'),(3,'Closed');
+INSERT INTO report_statuses VALUES (1,'Submitted (Pending)'),(2,'Under Review'),(3,'Resolved');
 INSERT INTO hazard_reports VALUES
 (1,'Jalan A','High','2026-05-31 23:00:00','2026-06-01 02:00:00',1,3),
 (2,'Jalan A','Medium','2026-05-01 00:00:00',NULL,2,1),
@@ -30,6 +30,7 @@ checkResult(count(analyticsRows($db,''))===3 && !analyticsRows($db,'2025-01'), '
 checkResult(elapsedSeconds('2026-01-02','2026-01-01')===null && elapsedSeconds('2026-01-02','2026-01-02')===0, 'Invalid and zero durations');
 checkResult(analyticsDuration(20,true)==='20 seconds' && analyticsDuration(90,true)==='1 min 30 sec', 'Short durations');
 checkResult(analyticsDuration(null)==='N/A' && analyticsDuration(0,true)==='0 seconds' && analyticsDuration(7200,true)==='2 hours', 'Missing, zero and long durations');
+checkResult(($data['groups']['Status']['Resolved'] ?? 0) === 1, 'One resolved report');
 $view=dirname(__DIR__).'/app/views/analytics-report.php';
 $period='May 2026';
 $generated='Sample data';

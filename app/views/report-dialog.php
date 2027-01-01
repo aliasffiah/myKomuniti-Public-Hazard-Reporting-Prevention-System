@@ -30,6 +30,15 @@ requireUser('ADMIN');
     <button name="action" value="update_status">Move to <?= escape($next) ?></button>
 </form>
 <?php endif; ?>
+<?php if ($report['status_name'] === 'Under Review'): ?>
+<form id="adminCancelForm" method="post" action="managereport.php">
+    <?= tokenInput() ?>
+    <input type="hidden" name="report_id" value="<?= $id ?>">
+    <label for="cancelReason">Cancellation reason (the resident will see this)</label>
+    <textarea id="cancelReason" name="cancel_reason" required maxlength="500" rows="2"></textarea>
+    <button name="action" value="cancel_report" style="background:#b91c1c">Cancel Report</button>
+</form>
+<?php endif; ?>
 <form method="post" action="managereport.php">
     <?= tokenInput() ?>
     <input type="hidden" name="report_id" value="<?= $id ?>">

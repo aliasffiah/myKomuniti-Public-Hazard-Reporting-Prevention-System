@@ -12,7 +12,7 @@ $weekly = resolutionChart($data['reports'], $month !== '');
 $longest = max(array_merge([0], array_values($weekly)));
 $average = $data['meanSeconds']['Resolution'];
 $processing = $data['meanSeconds']['Processing'];
-$resolvedCount = $data['averages']['Resolution']['count'];
+$resolvedCount = $data['groups']['Status']['Resolved'] ?? 0;
 
 // The most reported category comes first.
 if ($data['total'] > 0) {
@@ -40,7 +40,7 @@ if ($month !== '') $months[$month] = $period;
 .an h3 {margin:0 0 18px;font-size:18px}
 .an-right {float:right}
 .admin-container .an select {padding:7px 14px;border-radius:20px}
-.an-scroll {max-height:195px;overflow-y:auto}
+@media screen { .an-scroll {max-height:150px;overflow-y:auto} }
 .an-bars td {padding:7px 4px;font-size:14px;border:0;overflow-wrap:anywhere}
 .an-track {background:#eef2f7;height:12px;border-radius:12px}
 .an-fill {height:12px;border-radius:12px}
@@ -75,6 +75,44 @@ if ($month !== '') $months[$month] = $period;
 </style>
 
 <div class="an">
+<div class="an-card">
+    <h3>Monthly Report</h3>
+    <div class="an-muted">Summary for <?= escape($period) ?></div>
+
+    <div class="an-tools an-screen">
+        <form method="get" action="analytics.php" id="monthForm">
+            <select name="month" id="reportMonth" aria-label="Select month" autocomplete="off">
+                <?php foreach ($months as $value => $label): ?>
+                <option value="<?= escape((string)$value) ?>"<?= (string)$value === $month ? ' selected' : '' ?>><?= escape($label) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </form>
+        <?php if ($data['total']): ?>
+        <button type="button" id="viewDetails" class="an-btn an-outline">View Details</button>
+        <?php if (function_exists('tokenInput')): ?>
+        <button type="submit" form="exportForm" class="an-btn an-outline">Export PDF</button>
+        <?php endif; ?>
+        <?php endif; ?>
+        <?php if (function_exists('tokenInput')): ?>
+        <form method="post" action="analytics.php?month=<?= escape($month) ?>" id="exportForm"><?= tokenInput() ?></form>
+        <?php endif; ?>
+    </div>
+
+    <?php if (!$data['total']): ?>
+        <p role="status">No reports were submitted in this period. Try another month or choose All months.</p>
+    <?php else: ?>
+    <div class="an-summary">
+        <table><tr>
+            <td><strong><?= $data['total'] ?></strong>Reports received</td>
+            <td><strong><?= $resolvedCount ?></strong>Resolved (<?= $resolvedPercent ?>%)</td>
+            <td><strong><?= analyticsDuration($average, true) ?></strong>Avg. resolution time</td>
+            <td><strong><?= analyticsDuration($processing, true) ?></strong>Avg. processing time</td>
+            <td><strong><?= escape((string)$topCategory) ?></strong>Most reported hazard</td>
+        </tr></table>
+    </div>
+    <?php endif; ?>
+</div>
+
 <?php if ($data['total']): ?>
 <table class="an-two"><tr>
 <td>
@@ -85,7 +123,7 @@ if ($month !== '') $months[$month] = $period;
             <?php endforeach; ?>
         </select>
         <h3>Hazard breakdown</h3>
-        <div class="an-scroll">
+        <div class="an-scroll" tabindex="0" role="region" aria-label="Hazard breakdown">
         <?php foreach ($charts as $group => $counts): ?>
         <table class="an-bars" data-group="<?= $group ?>"<?= $group === 'Category' ? '' : ' hidden' ?>>
             <?php
@@ -140,47 +178,6 @@ if ($month !== '') $months[$month] = $period;
 </td>
 </tr></table>
 <?php endif; ?>
-
-<div class="an-card">
-    <div class="an-right an-screen">
-        <button type="submit" form="monthForm" class="an-btn">Generate monthly report</button>
-        <?php if ($data['total'] && function_exists('tokenInput')): ?>
-        <button type="submit" form="exportForm" class="an-btn an-outline">Export PDF</button>
-        <?php endif; ?>
-    </div>
-    <h3>Monthly Report</h3>
-    <div class="an-muted">Generate a summary of <?= escape($period) ?> and export it for your records.</div>
-
-    <div class="an-tools an-screen">
-        <form method="get" action="analytics.php" id="monthForm">
-            <select name="month" aria-label="Report month">
-                <?php foreach ($months as $value => $label): ?>
-                <option value="<?= escape((string)$value) ?>"<?= (string)$value === $month ? ' selected' : '' ?>><?= escape($label) ?></option>
-                <?php endforeach; ?>
-            </select>
-        </form>
-        <?php if ($data['total']): ?>
-        <button type="button" id="viewDetails" class="an-btn an-outline">View Details</button>
-        <?php endif; ?>
-        <?php if (function_exists('tokenInput')): ?>
-        <form method="post" action="analytics.php?month=<?= escape($month) ?>" id="exportForm"><?= tokenInput() ?></form>
-        <?php endif; ?>
-    </div>
-
-    <?php if (!$data['total']): ?>
-        <p role="status">No reports were submitted in this period. Try another month or choose All months.</p>
-    <?php else: ?>
-    <div class="an-summary">
-        <table><tr>
-            <td><strong><?= $data['total'] ?></strong>Reports received</td>
-            <td><strong><?= $resolvedCount ?></strong>Resolved (<?= $resolvedPercent ?>%)</td>
-            <td><strong><?= analyticsDuration($average, true) ?></strong>Avg. resolution time</td>
-            <td><strong><?= analyticsDuration($processing, true) ?></strong>Avg. processing time</td>
-            <td><strong><?= escape((string)$topCategory) ?></strong>Most reported hazard</td>
-        </tr></table>
-    </div>
-    <?php endif; ?>
-</div>
 
 <?php if ($data['total']):
 // Use the same table in the popup and PDF.
