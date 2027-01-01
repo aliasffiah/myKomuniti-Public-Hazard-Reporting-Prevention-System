@@ -5,7 +5,7 @@ if (!defined('MK_APP')) { http_response_code(404); exit; }
 <?php
 $links = ['home'=>'Home','login'=>'Login / Register'];
 if ($admin) {
-    $links = ['admindashboard'=>'Dashboard','managereport'=>'Manage Report','analytics'=>'Analytics','profile'=>'My Profile','home'=>'Home'];
+    $links = ['admindashboard'=>'Dashboard','managereport'=>'Manage Report','analytics'=>'Analytics','profile'=>'My Profile'];
 } elseif ($user) {
     $links = ['home'=>'Home','profile'=>'My Profile','track'=>'Track Report','submit'=>'Submit Report'];
 }
