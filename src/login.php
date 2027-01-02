@@ -6,7 +6,7 @@ require __DIR__.'/session.php';
 require __DIR__.'/account.php';
 $title = 'myKomuniti - Login';
 $styles = [];
-$scripts = ['session-ui.js'];
+$scripts = ['session-ui.js', 'login.js'];
 require dirname(__DIR__).'/app/views/header.php';
 ?>
 <main class="login-container">
@@ -22,7 +22,7 @@ require dirname(__DIR__).'/app/views/header.php';
                 in Taman Bertam Jaya.
             </p>
 
-            <form method="post"><?= tokenInput() ?><p role="status"><?= escape($notice) ?></p>
+            <form id="loginForm" method="post"><?= tokenInput() ?><p role="status"><?= escape($notice) ?></p>
 
                 <label for="username">Email Address:</label>
                 <br>

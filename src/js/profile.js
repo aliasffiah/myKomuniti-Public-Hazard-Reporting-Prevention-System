@@ -45,6 +45,14 @@ form.addEventListener("submit", function (event) {
         return;
     }
     message.textContent = "";
+    // Check the phone number before asking to save.
+    const number = phone.value.trim();
+    const digits = number.replace(/[^0-9]/g, '');
+    if (!/^[+]?[0-9 ()-]+$/.test(number) || digits.length < 7) {
+        message.textContent = "Enter a valid phone number with at least seven digits.";
+        phone.focus();
+        return;
+    }
     confirmChanges.showModal();
 });
 
