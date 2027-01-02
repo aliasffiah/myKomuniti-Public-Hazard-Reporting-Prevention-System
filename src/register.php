@@ -5,7 +5,7 @@ require __DIR__.'/session.php';
 require __DIR__.'/account.php';
 $title = 'myKomuniti - Register';
 $styles = [];
-$scripts = ['session-ui.js'];
+$scripts = ['session-ui.js', 'register.js'];
 require dirname(__DIR__).'/app/views/header.php';
 ?>
 <main class="register-container">
@@ -19,7 +19,7 @@ require dirname(__DIR__).'/app/views/header.php';
                 in Taman Bertam Jaya.
             </p>
 
-            <form method="post"><?= tokenInput() ?><p role="status"><?= escape($notice) ?></p>
+            <form id="registerForm" method="post"><?= tokenInput() ?><p role="status"><?= escape($notice) ?></p>
 
                 <label for="fullname">Full Name (as per MyKad):</label>
                 <br>

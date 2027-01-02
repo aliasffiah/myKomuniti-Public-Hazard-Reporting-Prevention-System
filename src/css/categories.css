@@ -1,0 +1,42 @@
+/* Keep the existing report filters and table in place. */
+.report-tools-row, .category-line, .category-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.report-tools-row, .category-line {
+    justify-content: space-between;
+}
+.report-tools-row {
+    margin-bottom: 10px;
+}
+.category-row {
+    border-top: 1px solid #e3eaf3;
+    padding: 10px 0;
+}
+.category-row strong {
+    overflow-wrap: anywhere;
+}
+.category-row span {
+    color: #64748b;
+}
+.category-controls {
+    max-width: 100%;
+}
+#categoryDialog input:not([hidden]) {
+    flex: 1 1 180px;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+}
+#categoryDialog button[hidden], #categoryDialog input[hidden] {
+    display: none;
+}
+#categoryDialog button[value="delete"] {
+    background-color: #b91c1c;
+}
+#categoryNotice {
+    color: #2448b5;
+    font-weight: bold;
+}

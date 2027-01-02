@@ -111,6 +111,8 @@ const submitError = document.getElementById('submitError');
 // Send the form, token and photos together.
 function collectReport() {
     const data = new FormData(form);
+    // Send the ID too, in case a category name is reused.
+    data.set('category_id', category.selectedOptions[0].dataset.id);
     data.set('photoCount', String(selectedFiles.length));
     for (const file of selectedFiles) {
         data.append('photos[]', file);

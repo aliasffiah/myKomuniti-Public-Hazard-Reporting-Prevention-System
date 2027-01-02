@@ -17,6 +17,9 @@ if ($month !== '') {
 }
 $generated = $now->format('d M Y H:i').' MYT';
 $data = buildAnalytics(analyticsRows(db(), $month));
+// Include unused categories without counting them as reports.
+$categoryNames = queryDB('SELECT category_name FROM hazard_categories ORDER BY category_id')
+    ->fetchAll(PDO::FETCH_COLUMN);
 $pdfError = '';
 $view = dirname(__DIR__).'/app/views/analytics-report.php';
 

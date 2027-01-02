@@ -2,10 +2,10 @@
 if (!defined('MK_APP') || $page !== 'analytics') { http_response_code(404); exit; }
 requireUser('ADMIN');
 
-// Show all five categories.
+// Keep the original colours. New categories use grey.
 $colors = ['Flood'=>'#1d5cf0', 'Drainage'=>'#0e93b0', 'Road damage'=>'#e07b08', 'Fallen tree'=>'#1faf4b', 'Others'=>'#64748b'];
 $charts = $data['groups'];
-$charts['Category'] = array_merge(array_fill_keys(array_keys($colors), 0), $charts['Category']);
+$charts['Category'] = array_replace(array_fill_keys($categoryNames ?? array_keys($colors), 0), $charts['Category']);
 
 // Calculate in seconds and round only for display.
 $weekly = resolutionChart($data['reports'], $month !== '');

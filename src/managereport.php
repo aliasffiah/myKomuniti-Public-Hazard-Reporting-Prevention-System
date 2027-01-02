@@ -5,6 +5,7 @@ require __DIR__.'/session.php'; // Check admin access and the form token.
 require __DIR__.'/reports/get_admin_reports.php';
 require __DIR__.'/reports/update_status.php';
 require __DIR__.'/reports/add_action.php';
+require __DIR__.'/reports/category-admin.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id = filter_var(field('report_id'), FILTER_VALIDATE_INT);
@@ -46,8 +47,8 @@ $report = null;
 if ($id) require __DIR__.'/reports/get_report_details.php';
 
 $title = 'myKomuniti - Manage Report';
-$styles = ['admin.css','report-tools.css'];
-$scripts = ['session-ui.js','admin-reports.js?v=2'];
+$styles = ['admin.css','report-tools.css','categories.css'];
+$scripts = ['session-ui.js','admin-reports.js?v=2','categories.js?v=2'];
 require dirname(__DIR__).'/app/views/header.php';
 ?>
 <main class="admin-container">
@@ -72,7 +73,11 @@ require dirname(__DIR__).'/app/views/header.php';
     <button type="button" id="resetFilters">Reset</button>
 </form>
 <?php if (!$report): ?><p id="adminNotice" role="status"><?= escape($notice) ?></p><?php endif; ?>
-<p id="reportCount"><?= count($rows) ?> reports</p>
+<div class="report-tools-row">
+    <p id="reportCount"><?= count($rows) ?> reports</p>
+    <button type="button" id="manageCategories">Manage Categories</button>
+</div>
+<?php require dirname(__DIR__).'/app/views/category-dialog.php'; ?>
 <div class="admin-card admin-table-wrap">
 <table class="admin-table">
 <thead><tr><th>ID</th><th>Title</th><th>Severity</th><th>Location</th><th>Status</th><th>Action</th></tr></thead>
