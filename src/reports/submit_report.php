@@ -32,14 +32,12 @@ if (!in_array($severity, ['Low', 'Medium', 'High'], true)) {
     failSubmission('Select Low, Medium or High severity.');
 }
 
-// Look up the ID for the selected name.
 $category = field('category');
-$sql = 'SELECT category_id, category_name FROM hazard_categories WHERE category_name = ?';
-$categoryRow = queryDB($sql, [$category])->fetch();
-if (!$categoryRow || $categoryRow['category_name'] !== $category) {
-    failSubmission('Select an available category.');
+$categoryId = filter_var(field('category_id'), FILTER_VALIDATE_INT);
+$categoryError = 'This category has changed or is no longer available. Refresh the page and select a category again.';
+if (!$categoryId || $categoryId < 1) {
+    failSubmission($categoryError);
 }
-$categoryId = $categoryRow['category_id'];
 
 // Store the title, optional category and details in order.
 $description = $title . "\n";
@@ -68,6 +66,15 @@ try {
 
     // Save the report, history and photo records together.
     $db->beginTransaction();
+
+    // Lock the selected category until the report is saved.
+    $sql = 'SELECT category_name FROM hazard_categories WHERE category_id = ? FOR UPDATE';
+    $currentName = queryDB($sql, [$categoryId])->fetchColumn();
+    if ($currentName !== $category) {
+        $db->rollBack();
+        failSubmission($categoryError);
+    }
+
     $sql = 'INSERT INTO hazard_reports
             (user_id, category_id, status_id, description, location, severity)
             VALUES (?, ?, ?, ?, ?, ?)';

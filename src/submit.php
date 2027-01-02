@@ -8,7 +8,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 $title = 'myKomuniti - Submit Report';
 $styles = ['submit.css', 'report-tools.css'];
-$scripts = ['session-ui.js', 'submit.js?v=5'];
+$scripts = ['session-ui.js', 'submit.js?v=6'];
 require dirname(__DIR__).'/app/views/header.php';
 ?>
 <main class="submit-page">
@@ -36,8 +36,8 @@ require dirname(__DIR__).'/app/views/header.php';
                     <label for="category">Category*</label>
                     <select name="category" id="category" required>
                         <option value="">Select category...</option>
-                        <?php foreach (queryDB('SELECT category_name FROM hazard_categories ORDER BY category_id') as $row): ?>
-                            <option><?= escape($row['category_name']) ?></option>
+                        <?php foreach (queryDB('SELECT category_id, category_name FROM hazard_categories ORDER BY category_id') as $row): ?>
+                            <option data-id="<?= (int)$row['category_id'] ?>"><?= escape($row['category_name']) ?></option>
                         <?php endforeach; ?>
                     </select>
                     <div id="otherCategoryBox" hidden>
